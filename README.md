@@ -1,9 +1,9 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
 - **Öğrenci No:** _(doldurulacak)_
-- **Ad Soyad:** _(doldurulacak)_
+- **Ad Soyad:** İbrahim Berkay Öngen
 - **Ders Grubu:** _(doldurulacak)_
-- **GitHub:** _(doldurulacak)_
+- **GitHub:** https://github.com/ibrahimberkayongen/web-programlama
 
 ## Proje Hakkında
 
