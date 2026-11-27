@@ -21,3 +21,6 @@ OdevDosyasi-*.docx
 
 # Office geçici dosyaları
 ~$*
+
+# Planlama notları (yalnızca yerelde)
+docs/
