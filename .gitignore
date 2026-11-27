@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+# Gizli ayarlar (connection string parolaları user-secrets'ta tutulur)
+appsettings.*.local.json
+*.env
+.env
+
+# Kullanıcı yüklemeleri
+**/wwwroot/uploads/
+
+# Ödev dosyası (repoya konmaz)
+OdevDosyasi-*.docx
+
+# Office geçici dosyaları
+~$*
