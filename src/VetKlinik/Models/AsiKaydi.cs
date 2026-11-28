@@ -12,6 +12,7 @@ public class AsiKaydi
     public string AsiAdi { get; set; } = "";
 
     public DateOnly YapilmaTarihi { get; set; }
+    public DateOnly? SonrakiDozTarihi { get; set; }
     
 
     public int? VeterinerId { get; set; }
