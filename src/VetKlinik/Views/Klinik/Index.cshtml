@@ -1,0 +1,50 @@
+@model VetKlinik.ViewModels.Klinik.KlinikViewModel
+@{ ViewData["Title"] = "Klinik"; }
+
+<h1 class="h3 mb-1">@Model.Ad</h1>
+<p class="text-muted">@Model.Adres · @Model.Telefon</p>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h5">Hizmetler</h2>
+        @if (Model.Hizmetler.Count == 0)
+        {
+            <p class="text-muted">Henüz hizmet tanımlanmadı.</p>
+        }
+        else
+        {
+            <div class="list-group mb-4">
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@h.Ad</strong>
+                            <span>@h.Ucret.ToString("C")</span>
+                        </div>
+                        <small class="text-muted">@h.SureDakika dakika@(h.Aciklama is null ? "" : " · " + h.Aciklama)</small>
+                    </div>
+                }
+            </div>
+        }
+
+        <h2 class="h5">Uzmanlık alanlarımız</h2>
+        @foreach (var u in Model.Uzmanliklar)
+        {
+            <span class="badge text-bg-light border me-1">@u.Ad</span>
+        }
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5">Çalışma saatleri</h2>
+        <table class="table table-sm">
+            <tbody>
+                @foreach (var s in Model.CalismaSaatleri)
+                {
+                    <tr>
+                        <td>@s.Gun.TurkceAd()</td>
+                        <td class="text-end">@(s.KapaliMi ? "Kapalı" : $"{s.Acilis:HH:mm} – {s.Kapanis:HH:mm}")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+@model UzmanlikAlani
+@{ ViewData["Title"] = "Uzmanlık Alanını Sil"; }
+
+<h1 class="h3 mb-3">Uzmanlık Alanını Sil</h1>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<p><strong>@Model.Ad</strong> uzmanlık alanını silmek istediğinize emin misiniz?
+   Bu alan, atanmış olduğu veterinerlerin profilinden de kaldırılır.</p>
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>

@@ -1,4 +1,32 @@
 @{ ViewData["Title"] = "Admin Paneli"; }
 
-<h1 class="h3 mb-3">Admin Paneli</h1>
-<p class="text-muted">Yönetim sayfaları sonraki adımlarda buraya eklenecek.</p>
+<h1 class="h3 mb-4">Admin Paneli</h1>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Hizmetler</h2>
+                <p class="card-text text-muted">Muayene, aşı gibi hizmetlerin süresi ve ücreti.</p>
+                <a asp-controller="Hizmetler" asp-action="Index" class="stretched-link">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Uzmanlık Alanları</h2>
+                <p class="card-text text-muted">Veterinerlere atanan uzmanlıklar.</p>
+                <a asp-controller="Uzmanliklar" asp-action="Index" class="stretched-link">Yönet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Çalışma Saatleri</h2>
+                <p class="card-text text-muted">Kliniğin haftalık açılış ve kapanış saatleri.</p>
+                <a asp-controller="CalismaSaatleri" asp-action="Index" class="stretched-link">Yönet</a>
+            </div>
+        </div>
+    </div>
+</div>

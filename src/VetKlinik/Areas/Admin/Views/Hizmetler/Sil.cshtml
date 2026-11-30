@@ -1,0 +1,10 @@
+@model Hizmet
+@{ ViewData["Title"] = "Hizmeti Sil"; }
+
+<h1 class="h3 mb-3">Hizmeti Sil</h1>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<p><strong>@Model.Ad</strong> (@Model.SureDakika dk, @Model.Ucret.ToString("C")) hizmetini silmek istediğinize emin misiniz?</p>
+<form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+</form>

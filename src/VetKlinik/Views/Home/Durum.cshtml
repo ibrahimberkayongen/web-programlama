@@ -1,0 +1,17 @@
+@model int
+@{
+    var (baslik, aciklama) = Model switch
+    {
+        404 => ("Sayfa bulunamadı", "Aradığınız kayıt yok ya da görme yetkiniz bulunmuyor."),
+        403 => ("Erişim engellendi", "Bu işlem için yetkiniz yok."),
+        _ => ("Bir hata oluştu", "İstek işlenemedi.")
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="text-center py-5">
+    <p class="display-4 text-muted">@Model</p>
+    <h1 class="h3">@baslik</h1>
+    <p class="text-muted">@aciklama</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+</div>

@@ -1,0 +1,17 @@
+@model HizmetGirdisi
+@{ ViewData["Title"] = "Hizmeti Düzenle"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-4">Hizmeti Düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" novalidate>
+            <partial name="_HizmetFormu" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

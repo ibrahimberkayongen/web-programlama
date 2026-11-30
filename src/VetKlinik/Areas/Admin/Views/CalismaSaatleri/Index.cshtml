@@ -1,0 +1,35 @@
+@model List<KlinikCalismaSaati>
+@{ ViewData["Title"] = "Çalışma Saatleri"; }
+
+<h1 class="h3 mb-3">Klinik Çalışma Saatleri</h1>
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>Gün</th>
+            <th>Saatler</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Gun.TurkceAd()</td>
+                <td>
+                    @if (s.KapaliMi)
+                    {
+                        <span class="badge text-bg-secondary">Kapalı</span>
+                    }
+                    else
+                    {
+                        <text>@($"{s.Acilis:HH:mm} – {s.Kapanis:HH:mm}")</text>
+                    }
+                </td>
+                <td class="text-end">
+                    <a asp-action="Duzenle" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-controller="Panel" asp-action="Index" class="btn btn-link px-0">← Admin paneli</a>

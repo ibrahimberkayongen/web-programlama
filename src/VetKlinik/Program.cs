@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Auth;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,7 +36,22 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o =>
+{
+    // Model bağlama hataları (ör. sayı alanına harf yazılması) varsayılan olarak İngilizce gelir.
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı zorunludur.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" değeri {alan} için geçerli değil.");
+    m.SetValueIsInvalidAccessor(deger => $"\"{deger}\" değeri geçerli değil.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçerli değil.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı bir sayı olmalıdır.");
+});
+
+builder.Services.AddScoped<KullaniciBaglamiSaglayici>();
+builder.Services.AddScoped<HizmetService>();
+builder.Services.AddScoped<UzmanlikService>();
+builder.Services.AddScoped<CalismaSaatiService>();
 
 var app = builder.Build();
 
@@ -54,6 +70,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// NotFound()/Forbid() gibi gövdesiz durum kodları için Türkçe durum sayfası.
+app.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}");
 
 app.UseHttpsRedirection();
 app.UseRouting();

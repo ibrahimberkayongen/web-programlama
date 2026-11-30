@@ -16,6 +16,9 @@ public class HomeController : Controller
         return View();
     }
 
+    // UseStatusCodePagesWithReExecute buraya yönlendirir; orijinal durum kodu korunur.
+    public IActionResult Durum(int kod) => View(kod);
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
