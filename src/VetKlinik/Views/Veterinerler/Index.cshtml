@@ -1,0 +1,54 @@
+@model VetKlinik.ViewModels.Veterinerler.VeterinerListesiViewModel
+@{ ViewData["Title"] = "Veterinerlerimiz"; }
+
+<h1 class="h3 mb-3">Veterinerlerimiz</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-5">
+        <label for="uzmanlikId" class="form-label">Uzmanlık</label>
+        <select id="uzmanlikId" name="uzmanlikId" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var u in Model.Uzmanliklar)
+            {
+                <option value="@u.Id" selected="@(u.Id == Model.UzmanlikId)">@u.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-5">
+        <label for="hizmetId" class="form-label">Hizmet</label>
+        <select id="hizmetId" name="hizmetId" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var h in Model.Hizmetler)
+            {
+                <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-2">
+        <button type="submit" class="btn btn-outline-primary w-100">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Veterinerler.Count == 0)
+{
+    <p class="text-muted">Bu ölçütlere uyan veteriner yok.</p>
+}
+<div class="row g-3">
+    @foreach (var v in Model.Veterinerler)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">@v.Unvan @v.Kullanici.AdSoyad</h2>
+                    <p class="mb-2">
+                        @foreach (var u in v.Uzmanliklar)
+                        {
+                            <span class="badge text-bg-light border me-1">@u.Ad</span>
+                        }
+                    </p>
+                    <a asp-action="Detay" asp-route-id="@v.Id" class="stretched-link">Profili gör</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

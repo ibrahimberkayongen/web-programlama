@@ -1,0 +1,37 @@
+@model MusaitlikGirdisi
+@{
+    ViewData["Title"] = "Müsaitlik Aralığını Düzenle";
+    var gunSecenekleri = GunUzantilari.HaftaGunleri
+        .Select(g => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(g.TurkceAd(), g.ToString()));
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-4">Müsaitlik Aralığını Düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Gun" class="form-label"></label>
+                <select asp-for="Gun" asp-items="gunSecenekleri" class="form-select"></select>
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Baslangic" class="form-label"></label>
+                    <input asp-for="Baslangic" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="Baslangic" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Bitis" class="form-label"></label>
+                    <input asp-for="Bitis" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="Bitis" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" asp-route-veterinerId="@ViewData["VeterinerId"]" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

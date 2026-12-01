@@ -1,0 +1,51 @@
+@model VetKlinik.ViewModels.Veterinerler.VeterinerDetayViewModel
+@{
+    var v = Model.Veteriner;
+    ViewData["Title"] = $"{v.Unvan} {v.Kullanici.AdSoyad}";
+}
+
+<h1 class="h3 mb-1">@v.Unvan @v.Kullanici.AdSoyad</h1>
+<p class="mb-3">
+    @foreach (var u in v.Uzmanliklar)
+    {
+        <span class="badge text-bg-light border me-1">@u.Ad</span>
+    }
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (v.Biyografi is not null)
+        {
+            <p style="white-space: pre-line">@v.Biyografi</p>
+        }
+        <h2 class="h5">Verdiği hizmetler</h2>
+        <ul>
+            @foreach (var h in v.Hizmetler.Where(h => h.AktifMi))
+            {
+                <li>@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("C"))</li>
+            }
+        </ul>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">Haftalık çalışma saatleri</h2>
+        @if (Model.Araliklar.Count == 0)
+        {
+            <p class="text-muted">Müsaitlik bilgisi girilmemiş.</p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <tbody>
+                    @foreach (var a in Model.Araliklar)
+                    {
+                        <tr>
+                            <td>@a.Gun.TurkceAd()</td>
+                            <td class="text-end">@($"{a.Baslangic:HH:mm} – {a.Bitis:HH:mm}")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-link px-0">← Tüm veterinerler</a>

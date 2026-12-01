@@ -1,0 +1,31 @@
+@model VeterinerOlusturGirdisi
+@{ ViewData["Title"] = "Yeni Veteriner Hesabı"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-4">Yeni Veteriner Hesabı</h1>
+        <form asp-action="Olustur" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+            </div>
+            <partial name="_ProfilAlanlari" model="Model" />
+            <partial name="_IliskiSecimi" model="Model" />
+            <button type="submit" class="btn btn-primary">Hesabı aç</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

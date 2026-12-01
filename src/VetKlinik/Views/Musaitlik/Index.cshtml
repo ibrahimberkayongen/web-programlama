@@ -1,0 +1,88 @@
+@model VetKlinik.ViewModels.Musaitlik.MusaitlikSayfasiViewModel
+@{
+    ViewData["Title"] = "Müsaitlik";
+    var gunSecenekleri = GunUzantilari.HaftaGunleri
+        .Select(g => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(g.TurkceAd(), g.ToString()));
+}
+
+<h1 class="h3 mb-1">Haftalık Müsaitlik</h1>
+<p class="text-muted mb-4">@Model.Veteriner.Unvan @Model.Veteriner.Kullanici.AdSoyad</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (Model.Araliklar.Count == 0)
+        {
+            <p class="text-muted">Henüz müsaitlik aralığı eklenmedi. Bu hekime randevu alınamaz.</p>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Saat</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Araliklar)
+                    {
+                        <tr>
+                            <td>@a.Gun.TurkceAd()</td>
+                            <td>@($"{a.Baslangic:HH:mm} – {a.Bitis:HH:mm}")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                <form asp-action="Sil" asp-route-id="@a.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu aralık silinsin mi?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2 class="h5 mt-4">Yeni aralık</h2>
+        <form asp-action="Ekle" asp-route-veterinerId="@Model.Veteriner.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row g-2 align-items-end">
+                <div class="col-sm-4">
+                    <label asp-for="Yeni.Gun" class="form-label"></label>
+                    <select asp-for="Yeni.Gun" asp-items="gunSecenekleri" class="form-select"></select>
+                </div>
+                <div class="col-sm-3">
+                    <label asp-for="Yeni.Baslangic" class="form-label"></label>
+                    <input asp-for="Yeni.Baslangic" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                </div>
+                <div class="col-sm-3">
+                    <label asp-for="Yeni.Bitis" class="form-label"></label>
+                    <input asp-for="Yeni.Bitis" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                </div>
+                <div class="col-sm-2">
+                    <button type="submit" class="btn btn-primary w-100">Ekle</button>
+                </div>
+            </div>
+            <span asp-validation-for="Yeni.Baslangic" class="text-danger small"></span>
+            <span asp-validation-for="Yeni.Bitis" class="text-danger small"></span>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h6 text-muted">Klinik çalışma saatleri</h2>
+        <table class="table table-sm">
+            <tbody>
+                @foreach (var s in Model.KlinikSaatleri)
+                {
+                    <tr>
+                        <td>@s.Gun.TurkceAd()</td>
+                        <td class="text-end">@(s.KapaliMi ? "Kapalı" : $"{s.Acilis:HH:mm} – {s.Kapanis:HH:mm}")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

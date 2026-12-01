@@ -52,6 +52,8 @@ builder.Services.AddScoped<KullaniciBaglamiSaglayici>();
 builder.Services.AddScoped<HizmetService>();
 builder.Services.AddScoped<UzmanlikService>();
 builder.Services.AddScoped<CalismaSaatiService>();
+builder.Services.AddScoped<VeterinerService>();
+builder.Services.AddScoped<MusaitlikService>();
 
 var app = builder.Build();
 
