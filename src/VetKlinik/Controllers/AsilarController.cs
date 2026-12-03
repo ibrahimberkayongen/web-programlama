@@ -60,13 +60,16 @@ public class AsilarController(
     {
         var kayit = await asilar.GetirAsync(id);
         if (kayit is null) return NotFound();
+        // GET ile aynı görünürlük kontrolü: geçersiz formda bile başkasının hastasının adı gösterilmez.
+        var baglam = await baglamlar.OlusturAsync(User);
+        if (await hayvanlar.GetirAsync(baglam, kayit.EvcilHayvanId) is null) return NotFound();
 
         ViewData["Id"] = id;
         ViewData["HayvanId"] = kayit.EvcilHayvanId;
         ViewData["HayvanAdi"] = kayit.EvcilHayvan.Ad;
         if (!ModelState.IsValid) return View(girdi);
 
-        var sonuc = await asilar.GuncelleAsync(await baglamlar.OlusturAsync(User), id, girdi);
+        var sonuc = await asilar.GuncelleAsync(baglam, id, girdi);
         if (!sonuc.BasariliMi) return this.HatayiGoster(sonuc, () => View(girdi));
 
         TempData["Bilgi"] = "Aşı kaydı güncellendi.";
