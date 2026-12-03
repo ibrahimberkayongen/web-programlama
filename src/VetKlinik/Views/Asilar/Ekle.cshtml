@@ -1,0 +1,17 @@
+@model AsiGirdisi
+@{ ViewData["Title"] = "Aşı Ekle"; }
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-4">Aşı Ekle — @ViewData["HayvanAdi"]</h1>
+        <form asp-action="Ekle" asp-route-hayvanId="@ViewData["HayvanId"]" method="post" novalidate>
+            <partial name="_AsiFormu" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@ViewData["HayvanId"]" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

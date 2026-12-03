@@ -54,6 +54,9 @@ builder.Services.AddScoped<UzmanlikService>();
 builder.Services.AddScoped<CalismaSaatiService>();
 builder.Services.AddScoped<VeterinerService>();
 builder.Services.AddScoped<MusaitlikService>();
+builder.Services.AddScoped<FotografService>();
+builder.Services.AddScoped<EvcilHayvanService>();
+builder.Services.AddScoped<AsiService>();
 
 var app = builder.Build();
 
@@ -77,6 +80,9 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}");
 
 app.UseHttpsRedirection();
+// MapStaticAssets yalnızca derleme anında bilinen dosyaları sunar;
+// çalışma anında yüklenen fotoğraflar (wwwroot/uploads) için UseStaticFiles gerekir.
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,0 +1,30 @@
+@model EvcilHayvanGirdisi
+@{
+    ViewData["Title"] = "Evcil Hayvanı Düzenle";
+    var fotografYolu = ViewData["FotografYolu"] as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-4">Evcil Hayvanı Düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" enctype="multipart/form-data" novalidate>
+            <partial name="_HayvanFormu" model="Model" />
+            @if (fotografYolu is not null)
+            {
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="@fotografYolu" alt="Mevcut fotoğraf" class="rounded" style="height: 80px" />
+                    <div class="form-check">
+                        <input asp-for="FotografiKaldir" class="form-check-input" />
+                        <label asp-for="FotografiKaldir" class="form-check-label"></label>
+                    </div>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Detay" asp-route-id="@ViewData["Id"]" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
