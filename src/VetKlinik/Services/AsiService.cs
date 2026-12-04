@@ -62,7 +62,8 @@ public class AsiService(AppDbContext db)
             return Sonuc.Basarisiz(HataTuru.Yetkisiz, Sonuc.YetkisizMesaji);
 
         var hastaMi = await db.EvcilHayvanlar.AnyAsync(h => h.Id == hayvanId &&
-            (baglam.AdminMi || h.Randevular.Any(r => r.VeterinerId == baglam.VeterinerId)));
+            (baglam.AdminMi || h.Randevular.Any(r => r.VeterinerId == baglam.VeterinerId &&
+                r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi)));
         return hastaMi ? null : Sonuc.Basarisiz(HataTuru.Bulunamadi, "Evcil hayvan bulunamadı.");
     }
 

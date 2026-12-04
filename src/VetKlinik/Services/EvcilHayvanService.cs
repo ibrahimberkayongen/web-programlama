@@ -10,11 +10,12 @@ namespace VetKlinik.Services;
 public class EvcilHayvanService(AppDbContext db, FotografService fotograflar)
 {
     // Spec §5: sahiplik filtresi sorgunun içinde uygulanır, başkasının kaydı hiç okunmaz.
-    // Admin hepsini, sahip kendi hayvanlarını, Veteriner randevusu olan hastalarını görür.
+    // Admin hepsini, sahip kendi hayvanlarını, Veteriner reddedilmemiş/iptal edilmemiş randevusu olan hastalarını görür.
     private static Expression<Func<EvcilHayvan, bool>> Gorunur(KullaniciBaglami b) =>
         h => b.AdminMi
              || h.SahipId == b.KullaniciId
-             || (b.VeterinerId != null && h.Randevular.Any(r => r.VeterinerId == b.VeterinerId));
+             || (b.VeterinerId != null && h.Randevular.Any(r => r.VeterinerId == b.VeterinerId &&
+                    r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi));
 
     public Task<List<EvcilHayvan>> ListeleAsync(KullaniciBaglami baglam) =>
         db.EvcilHayvanlar.AsNoTracking()
