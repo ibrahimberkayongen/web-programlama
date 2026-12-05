@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using VetKlinik.Auth;
+using VetKlinik.Models;
 using VetKlinik.Services;
 using VetKlinik.Services.Girdiler;
 using VetKlinik.ViewModels.Randevular;
@@ -16,8 +17,81 @@ public class RandevularController(
     KullaniciBaglamiSaglayici baglamlar) : Controller
 {
     // Rol bazlı liste: Admin tümünü, Veteriner kendisininkileri, Üye kendi hayvanlarınınkileri görür.
-    public async Task<IActionResult> Index() =>
-        View(await randevular.ListeleAsync(await baglamlar.OlusturAsync(User)));
+    // İsteğe bağlı durum filtresi sorgu dizesinden gelir (?durum=Tamamlandi).
+    public async Task<IActionResult> Index(RandevuDurumu? durum)
+    {
+        ViewData["Durum"] = durum;
+        return View(await randevular.ListeleAsync(await baglamlar.OlusturAsync(User), durum));
+    }
+
+    public async Task<IActionResult> Detay(int id)
+    {
+        var baglam = await baglamlar.OlusturAsync(User);
+        var randevu = await randevular.GetirAsync(baglam, id);
+        if (randevu is null) return NotFound();
+
+        // Düğmeler yalnızca görünürlük içindir; asıl kontrol serviste yapılır.
+        var hekimi = baglam.AdminMi || randevu.VeterinerId == baglam.VeterinerId;
+        ViewData["HekimIslemi"] = hekimi && randevu.Durum == RandevuDurumu.Bekliyor;
+        ViewData["Tamamlanabilir"] = hekimi && randevu.Durum == RandevuDurumu.Onaylandi && randevu.Baslangic <= DateTime.Now;
+        ViewData["Iptal"] = !baglam.VeterinerMi
+            && randevu.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi
+            && randevu.Baslangic > DateTime.Now;
+        return View(randevu);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Onayla(int id) =>
+        await DurumSonucuAsync(id, b => randevular.OnaylaAsync(b, id), "Randevu onaylandı.");
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Reddet(int id, string? redNedeni) =>
+        await DurumSonucuAsync(id, b => randevular.ReddetAsync(b, id, redNedeni), "Randevu reddedildi.");
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Iptal(int id) =>
+        await DurumSonucuAsync(id, b => randevular.IptalAsync(b, id), "Randevu iptal edildi.");
+
+    // Tamamlama formu: yalnızca hekim ya da Admin açar; görünürlük GetirAsync'te kontrol edilir.
+    [HttpGet, Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Tamamla(int id)
+    {
+        var randevu = await randevular.GetirAsync(await baglamlar.OlusturAsync(User), id);
+        if (randevu is null) return NotFound();
+        ViewData["Randevu"] = randevu;
+        return View(new MuayeneNotuGirdisi());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Tamamla(int id, MuayeneNotuGirdisi girdi)
+    {
+        var baglam = await baglamlar.OlusturAsync(User);
+        var randevu = await randevular.GetirAsync(baglam, id); // GET'teki görünürlük kontrolü POST'ta da
+        if (randevu is null) return NotFound();
+
+        ViewData["Randevu"] = randevu;
+        if (!ModelState.IsValid) return View(girdi);
+
+        var sonuc = await randevular.TamamlaAsync(baglam, id, girdi);
+        if (!sonuc.BasariliMi) return this.HatayiGoster(sonuc, () => View(girdi));
+
+        TempData["Bilgi"] = "Randevu tamamlandı, muayene notu kaydedildi.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    // Formu olmayan işlemler (onay/red/iptal): Gecersiz hatası detay sayfasında TempData ile gösterilir.
+    private async Task<IActionResult> DurumSonucuAsync(int id, Func<KullaniciBaglami, Task<Sonuc>> islem, string basariMesaji)
+    {
+        var sonuc = await islem(await baglamlar.OlusturAsync(User));
+        switch (sonuc.Hata)
+        {
+            case HataTuru.Bulunamadi: return NotFound();
+            case HataTuru.Yetkisiz: return Forbid();
+            case null: TempData["Bilgi"] = basariMesaji; break;
+            default: TempData["Hata"] = sonuc.Mesaj; break;
+        }
+        return RedirectToAction(nameof(Detay), new { id });
+    }
 
     // 1. adım: hayvan, hizmet ve tarih seçilir (GET, sorgu dizesiyle). Üçü de seçiliyse boş saatler listelenir.
     [HttpGet, Authorize(Roles = Roller.Uye)]

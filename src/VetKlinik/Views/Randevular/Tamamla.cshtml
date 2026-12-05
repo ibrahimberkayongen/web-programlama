@@ -1,0 +1,36 @@
+@model MuayeneNotuGirdisi
+@{
+    var r = (Randevu)ViewData["Randevu"]!;
+    ViewData["Title"] = "Randevuyu Tamamla";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-1">Muayene notu</h1>
+        <p class="text-muted mb-4">@r.EvcilHayvan.Ad · @r.Hizmet.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")</p>
+        <form asp-action="Tamamla" asp-route-id="@r.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Teshis" class="form-label"></label>
+                <input asp-for="Teshis" class="form-control" />
+                <span asp-validation-for="Teshis" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tedavi" class="form-label"></label>
+                <textarea asp-for="Tedavi" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Tedavi" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notlar" class="form-label"></label>
+                <textarea asp-for="Notlar" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Notlar" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet ve tamamla</button>
+            <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
