@@ -12,7 +12,8 @@
     return;
 }
 
-<form asp-action="Al" method="get" class="row g-3 align-items-end mb-4">
+<form asp-action="Al" method="get" id="saatFormu" data-post-adresi="@Url.Action("Al")"
+      class="row g-3 align-items-end mb-4">
     <div class="col-md-3">
         <label for="hayvanId" class="form-label">Evcil hayvan</label>
         <select id="hayvanId" name="hayvanId" class="form-select" asp-items="Model.Hayvanlar" required>
@@ -35,6 +36,10 @@
     </div>
 </form>
 
+@* JS'in çizdiği saat formları bu token'ı kopyalar (sunucunun çizdiği formlara tag helper ekliyor). *@
+@Html.AntiForgeryToken()
+
+<div id="saatler">
 @if (Model.Saatler is not null)
 {
     if (Model.Saatler.All(h => h.Saatler.Count == 0))
@@ -61,4 +66,9 @@
             </div>
         </div>
     }
+}
+</div>
+
+@section Scripts {
+    <script src="~/js/randevu-al.js" asp-append-version="true"></script>
 }

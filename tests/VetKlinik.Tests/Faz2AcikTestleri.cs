@@ -59,7 +59,7 @@ public class Faz2AcikTestleri(TestVeritabani vt) : IDisposable
         var (hayvan, _, _) = await RandevuluAsync();
 
         // FotografService yalnızca silme başarılı olursa kullanılır; bu yol ona hiç ulaşmaz.
-        var sonuc = await new EvcilHayvanService(db, null!).SilAsync(Baglamlar.Admin, hayvan.Id);
+        var sonuc = await new EvcilHayvanService(db, null!, SabitZaman.Varsayilan).SilAsync(Baglamlar.Admin, hayvan.Id);
 
         Assert.Equal(HataTuru.Gecersiz, sonuc.Hata);
     }
@@ -94,6 +94,6 @@ public class Faz2AcikTestleri(TestVeritabani vt) : IDisposable
         var (hayvan, _, vet) = await RandevuluAsync(durum);
 
         Assert.Equal(HataTuru.Bulunamadi, (await new AsiService(db).EkleAsync(Baglamlar.Hekim(vet), hayvan.Id, Asi)).Hata);
-        Assert.Null(await new EvcilHayvanService(db, null!).GetirAsync(Baglamlar.Hekim(vet), hayvan.Id));
+        Assert.Null(await new EvcilHayvanService(db, null!, SabitZaman.Varsayilan).GetirAsync(Baglamlar.Hekim(vet), hayvan.Id));
     }
 }

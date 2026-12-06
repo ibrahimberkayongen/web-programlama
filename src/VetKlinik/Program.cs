@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using VetKlinik.Auth;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -34,6 +36,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.LoginPath = "/Hesap/Giris";
     o.LogoutPath = "/Hesap/Cikis";
     o.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+    ApiCookieOlaylari.Uygula(o.Events);
 });
 
 builder.Services.AddControllersWithViews(o =>
@@ -46,7 +49,22 @@ builder.Services.AddControllersWithViews(o =>
     m.SetValueIsInvalidAccessor(deger => $"\"{deger}\" değeri geçerli değil.");
     m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçerli değil.");
     m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı bir sayı olmalıdır.");
-});
+}).AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// API hataları ProblemDetails (RFC 9457). Başlıklar Türkçe; ayrıntı servisin mesajıdır.
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
+    c.ProblemDetails.Title = c.ProblemDetails.Status switch
+    {
+        400 => "Geçersiz istek",
+        401 => "Giriş yapılmamış",
+        403 => "Yetkisiz",
+        404 => "Bulunamadı",
+        409 => "Çakışma",
+        _ => c.ProblemDetails.Title
+    });
+
+// .NET 10 yerleşik OpenAPI belgesi; yalnızca /api uçları girer (MVC sayfaları hariç).
+builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
 
 builder.Services.AddScoped<KullaniciBaglamiSaglayici>();
 builder.Services.AddScoped<HizmetService>();
@@ -79,7 +97,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 // NotFound()/Forbid() gibi gövdesiz durum kodları için Türkçe durum sayfası.
-app.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}");
+// /api: gövdesiz 4xx (401, 404...) → ProblemDetails JSON. Diğer yollar: Türkçe durum sayfası.
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages());
+app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api"),
+    mvc => mvc.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}"));
 
 app.UseHttpsRedirection();
 // MapStaticAssets yalnızca derleme anında bilinen dosyaları sunar;
@@ -88,6 +109,12 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();               // /openapi/v1.json
+    app.MapScalarApiReference();    // /scalar
+}
 
 app.MapStaticAssets();
 app.MapControllerRoute(

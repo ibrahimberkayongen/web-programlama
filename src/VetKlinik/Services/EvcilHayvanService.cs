@@ -7,7 +7,7 @@ using VetKlinik.Services.Girdiler;
 
 namespace VetKlinik.Services;
 
-public class EvcilHayvanService(AppDbContext db, FotografService fotograflar)
+public class EvcilHayvanService(AppDbContext db, FotografService fotograflar, TimeProvider zaman)
 {
     // Spec §5: sahiplik filtresi sorgunun içinde uygulanır, başkasının kaydı hiç okunmaz.
     // Admin hepsini, sahip kendi hayvanlarını, Veteriner reddedilmemiş/iptal edilmemiş randevusu olan hastalarını görür.
@@ -32,6 +32,19 @@ public class EvcilHayvanService(AppDbContext db, FotografService fotograflar)
                 .ThenInclude(v => v!.Kullanici)
             .Where(Gorunur(baglam))
             .FirstOrDefaultAsync(h => h.Id == id);
+
+    // Spec §6/§7: { gecmis, yaklasan }. Görünürlük GetirAsync'teki kuralla aynıdır; görünmeyen hayvan → null.
+    public async Task<AsiTakvimi?> AsiTakvimiGetirAsync(KullaniciBaglami baglam, int hayvanId)
+    {
+        var hayvan = await GetirAsync(baglam, hayvanId);
+        if (hayvan is null) return null;
+
+        var bugun = DateOnly.FromDateTime(zaman.GetLocalNow().DateTime);
+        var kayitlar = hayvan.AsiKayitlari;
+        return new AsiTakvimi(
+            kayitlar.OrderByDescending(a => a.YapilmaTarihi).ToList(),
+            kayitlar.Where(a => a.SonrakiDozTarihi >= bugun).OrderBy(a => a.SonrakiDozTarihi).ToList());
+    }
 
     public async Task<Sonuc<int>> OlusturAsync(KullaniciBaglami baglam, EvcilHayvanGirdisi girdi)
     {

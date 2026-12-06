@@ -27,15 +27,23 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
              || (b.VeterinerId != null && r.VeterinerId == b.VeterinerId)
              || r.EvcilHayvan.SahipId == b.KullaniciId;
 
-    public Task<List<Randevu>> ListeleAsync(KullaniciBaglami baglam, RandevuDurumu? durum = null) =>
-        db.Randevular.AsNoTracking()
+    // baslangic/bitis: iki ucu dahil, randevunun başlangıç gününe göre (API: ?baslangic=&bitis=).
+    public Task<List<Randevu>> ListeleAsync(KullaniciBaglami baglam, RandevuDurumu? durum = null,
+        DateOnly? baslangic = null, DateOnly? bitis = null)
+    {
+        DateTime? alt = baslangic?.ToDateTime(TimeOnly.MinValue);
+        DateTime? ust = bitis?.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        return db.Randevular.AsNoTracking()
             .Include(r => r.EvcilHayvan)
             .Include(r => r.Hizmet)
             .Include(r => r.Veteriner).ThenInclude(v => v.Kullanici)
             .Where(Gorunur(baglam))
             .Where(r => durum == null || r.Durum == durum)
+            .Where(r => alt == null || r.Baslangic >= alt)
+            .Where(r => ust == null || r.Baslangic < ust)
             .OrderByDescending(r => r.Baslangic)
             .ToListAsync();
+    }
 
     public Task<Randevu?> GetirAsync(KullaniciBaglami baglam, int id) =>
         db.Randevular.AsNoTracking()
