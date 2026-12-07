@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Auth;
@@ -23,6 +24,21 @@ public class EvcilHayvanService(AppDbContext db, FotografService fotograflar, Ti
             .Where(Gorunur(baglam))
             .OrderBy(h => h.Ad)
             .ToListAsync();
+
+    private static readonly CompareInfo Turkce = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
+
+    // Spec §7: MCP araçları hayvanı adıyla bulur. Yalnızca çağıranın kendi hayvanları aranır;
+    // karşılaştırma Türkçe kurallarıyla büyük/küçük harf duyarsızdır (İ/i, I/ı). Kullanıcı başına
+    // hayvan sayısı az olduğu için karşılaştırma bellekte yapılır.
+    public async Task<List<EvcilHayvan>> AdaGoreBulAsync(KullaniciBaglami baglam, string ad)
+    {
+        var aranan = ad.Trim();
+        var hayvanlar = await db.EvcilHayvanlar.AsNoTracking()
+            .Where(h => h.SahipId == baglam.KullaniciId)
+            .OrderBy(h => h.Id)
+            .ToListAsync();
+        return hayvanlar.Where(h => Turkce.Compare(h.Ad.Trim(), aranan, CompareOptions.IgnoreCase) == 0).ToList();
+    }
 
     public Task<EvcilHayvan?> GetirAsync(KullaniciBaglami baglam, int id) =>
         db.EvcilHayvanlar.AsNoTracking()

@@ -98,4 +98,22 @@ public class Faz4ServisTestleri(TestVeritabani vt) : IDisposable
 
         Assert.Equal(3, takvim!.Gecmis.Count);
     }
+
+    [Fact]
+    public async Task Hayvan_adi_turkce_buyuk_kucuk_harf_duyarsiz_ve_yalnizca_kendi_hayvanlarinda_aranir()
+    {
+        var uye = await Kur.KullaniciAsync();
+        var baska = await Kur.KullaniciAsync();
+        var karabas = await Kur.HayvanAsync(uye, "Karabaş");
+        var minnos = await Kur.HayvanAsync(uye, "Minnoş");
+        var pamuk1 = await Kur.HayvanAsync(uye, "Pamuk");
+        var pamuk2 = await Kur.HayvanAsync(uye, "pamuk");
+        await Kur.HayvanAsync(baska, "Karabaş");
+        var baglam = Baglamlar.Uye(uye);
+
+        Assert.Equal([karabas.Id], (await HayvanServisi.AdaGoreBulAsync(baglam, "  KARABAŞ ")).Select(h => h.Id));
+        Assert.Equal([minnos.Id], (await HayvanServisi.AdaGoreBulAsync(baglam, "MİNNOŞ")).Select(h => h.Id));
+        Assert.Equal([pamuk1.Id, pamuk2.Id], (await HayvanServisi.AdaGoreBulAsync(baglam, "Pamuk")).Select(h => h.Id));
+        Assert.Empty(await HayvanServisi.AdaGoreBulAsync(baglam, "Tekir"));
+    }
 }

@@ -1,11 +1,13 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using VetKlinik.Auth;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Services;
 
@@ -38,6 +40,24 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.AccessDeniedPath = "/Hesap/ErisimEngellendi";
     ApiCookieOlaylari.Uygula(o.Events);
 });
+
+// Spec §5: varsayılan şema bir policy scheme. /api'de Bearer varsa MCP anahtarı, diğer her durumda
+// Identity cookie'si. /mcp ise YalnizcaMcpAnahtari politikasıyla yalnızca anahtar şemasını kabul eder.
+builder.Services.AddAuthentication(o =>
+    {
+        o.DefaultScheme = McpAnahtarSemasi.CookieVeyaAnahtar;
+        o.DefaultAuthenticateScheme = McpAnahtarSemasi.CookieVeyaAnahtar;
+        o.DefaultChallengeScheme = McpAnahtarSemasi.CookieVeyaAnahtar;
+        o.DefaultForbidScheme = McpAnahtarSemasi.CookieVeyaAnahtar;
+    })
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarHandler>(McpAnahtarSemasi.Ad, null)
+    .AddPolicyScheme(McpAnahtarSemasi.CookieVeyaAnahtar, "Cookie ya da MCP anahtarı",
+        o => o.ForwardDefaultSelector = McpAnahtarSemasi.Sec);
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpAnahtarSemasi.Politika, p => p
+        .AddAuthenticationSchemes(McpAnahtarSemasi.Ad)
+        .RequireAuthenticatedUser());
 
 builder.Services.AddControllersWithViews(o =>
 {
@@ -77,6 +97,15 @@ builder.Services.AddScoped<EvcilHayvanService>();
 builder.Services.AddScoped<AsiService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RandevuService>();
+builder.Services.AddScoped<McpAnahtariService>();
+
+// Spec §7: MCP sunucusu aynı uygulamada, Streamable HTTP taşımasıyla /mcp'de.
+// Araçlar Mcp/ altındaki [McpServerToolType] sınıflarından bulunur.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<McpKullanici>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -97,10 +126,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 // NotFound()/Forbid() gibi gövdesiz durum kodları için Türkçe durum sayfası.
-// /api: gövdesiz 4xx (401, 404...) → ProblemDetails JSON. Diğer yollar: Türkçe durum sayfası.
-app.UseWhen(c => c.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages());
-app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api"),
-    mvc => mvc.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}"));
+// /api ve /mcp: gövdesiz 4xx (401, 404...) → ProblemDetails JSON. Diğer yollar: Türkçe durum sayfası.
+static bool JsonYolu(HttpContext c) =>
+    c.Request.Path.StartsWithSegments("/api") || c.Request.Path.StartsWithSegments("/mcp");
+app.UseWhen(JsonYolu, api => api.UseStatusCodePages());
+app.UseWhen(c => !JsonYolu(c), mvc => mvc.UseStatusCodePagesWithReExecute("/Home/Durum", "?kod={0}"));
 
 app.UseHttpsRedirection();
 // MapStaticAssets yalnızca derleme anında bilinen dosyaları sunar;
@@ -108,6 +138,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
+app.Use(ApiAntiforgery.Denetle);
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
@@ -115,6 +146,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();               // /openapi/v1.json
     app.MapScalarApiReference();    // /scalar
 }
+
+app.MapMcp("/mcp").RequireAuthorization(McpAnahtarSemasi.Politika);
 
 app.MapStaticAssets();
 app.MapControllerRoute(

@@ -41,6 +41,9 @@
                                     @(User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım")
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="McpAnahtarlari" asp-action="Index">MCP Anahtarlarım</a>
+                            </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {

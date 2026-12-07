@@ -1,0 +1,75 @@
+@model List<McpAnahtari>
+@{
+    ViewData["Title"] = "MCP Anahtarlarım";
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<h1 class="h3 mb-1">MCP Anahtarlarım</h1>
+<p class="text-muted mb-4">
+    Claude Desktop ya da MCP Inspector gibi istemciler bu anahtarla <code>@mcpAdresi</code> adresine bağlanır;
+    sizin adınıza hayvanlarınızı, aşı takvimini ve uygun saatleri görür, randevu alır ve iptal eder.
+    Aynı anahtar REST API'de (<code>/api</code>) de geçerlidir.
+</p>
+
+@if (TempData["YeniAnahtar"] is string yeni)
+{
+    <div class="alert alert-warning" role="alert">
+        <p class="mb-2"><strong>Yeni anahtarınız.</strong> Yalnızca şimdi gösterilir; güvenli bir yere kopyalayın.</p>
+        <input type="text" class="form-control font-monospace mb-2" value="@yeni" readonly
+               onclick="this.select()" aria-label="Yeni MCP anahtarı" />
+        <p class="small mb-0">İstek başlığı: <code>Authorization: Bearer @yeni</code></p>
+    </div>
+}
+
+<form asp-action="Olustur" method="post" class="mb-4">
+    <button type="submit" class="btn btn-primary">Yeni anahtar oluştur</button>
+    <span class="form-text ms-2">En fazla @McpAnahtariService.EtkinAnahtarSiniri etkin anahtar.</span>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz anahtarınız yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Anahtar</th>
+                <th>Oluşturma</th>
+                <th>Son kullanım</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="font-monospace">@(a.Onek)…</td>
+                    <td>@a.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@(a.SonKullanim?.ToString("dd.MM.yyyy HH:mm") ?? "Kullanılmadı")</td>
+                    <td>
+                        @if (a.IptalMi)
+                        {
+                            <span class="badge text-bg-secondary">İptal edildi</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-success">Etkin</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (!a.IptalMi)
+                        {
+                            <form asp-action="Iptal" asp-route-id="@a.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu anahtar iptal edilsin mi? Geri alınamaz.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
