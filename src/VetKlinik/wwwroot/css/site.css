@@ -29,3 +29,7 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Hata yokken asp-validation-summary="All" boş bir kutu basar (istemci doğrulaması için); gizlenir. */
+.validation-summary-valid {
+  display: none;
+}

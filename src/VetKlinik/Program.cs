@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using VetKlinik.Auth;
 using VetKlinik.Data;
@@ -84,7 +85,23 @@ builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = c =>
     });
 
 // .NET 10 yerleşik OpenAPI belgesi; yalnızca /api uçları girer (MVC sayfaları hariç).
-builder.Services.AddOpenApi(o => o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true);
+builder.Services.AddOpenApi(o =>
+{
+    o.ShouldInclude = d => d.RelativePath?.StartsWith("api/") == true;
+    // Scalar'da "Bearer" kutusu: MCP Anahtarlarım sayfasındaki vk_… anahtarı girilir.
+    // Cookie ile gelen /api POST'ları antiforgery başlığı ister, Bearer istemez (bkz. ApiAntiforgery).
+    o.AddDocumentTransformer((doc, _, _) =>
+    {
+        doc.AddComponent("Bearer", new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            Description = "MCP Anahtarlarım sayfasında oluşturulan vk_… anahtarı."
+        });
+        doc.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference("Bearer", doc)] = [] }];
+        return Task.CompletedTask;
+    });
+});
 
 builder.Services.AddScoped<KullaniciBaglamiSaglayici>();
 builder.Services.AddScoped<HizmetService>();
@@ -111,6 +128,10 @@ builder.Services.AddMcpServer()
 var app = builder.Build();
 
 await SeedData.CalistirAsync(app.Services);
+
+// Sunum için örnek veri; yalnızca Development'ta ve yalnızca bir kez (bkz. DemoVerisi).
+if (app.Environment.IsDevelopment())
+    await DemoVerisi.CalistirAsync(app.Services);
 
 var tr = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
