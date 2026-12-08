@@ -97,6 +97,7 @@ builder.Services.AddScoped<EvcilHayvanService>();
 builder.Services.AddScoped<AsiService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RandevuService>();
+builder.Services.AddScoped<RaporService>();
 builder.Services.AddScoped<McpAnahtariService>();
 
 // Spec §7: MCP sunucusu aynı uygulamada, Streamable HTTP taşımasıyla /mcp'de.

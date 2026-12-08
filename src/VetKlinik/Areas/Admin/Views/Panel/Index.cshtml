@@ -1,11 +1,83 @@
+@model PanelOzeti
 @{ ViewData["Title"] = "Admin Paneli"; }
 
 <h1 class="h3 mb-4">Admin Paneli</h1>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    @foreach (var (baslik, deger) in new[]
+    {
+        ("Üye", Model.UyeSayisi.ToString()),
+        ("Veteriner", Model.VeterinerSayisi.ToString()),
+        ("Evcil hayvan", Model.HayvanSayisi.ToString()),
+        ("Onay bekleyen", Model.BekleyenRandevuSayisi.ToString()),
+        ("Bugünkü randevu", Model.BugunkuRandevular.Count.ToString()),
+        ("Bu ayın cirosu", Model.BuAyCiro.ToString("C"))
+    })
+    {
+        <div class="col">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="text-muted small">@baslik</div>
+                    <div class="fs-4 fw-semibold">@deger</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h5 mb-3">Bugünün randevuları</h2>
+@if (Model.BugunkuRandevular.Count == 0)
+{
+    <p class="text-muted mb-4">Bugün için randevu yok.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Saat</th>
+                    <th>Evcil hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.BugunkuRandevular)
+                {
+                    <tr>
+                        <td>@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</td>
+                        <td>@r.EvcilHayvan.Ad</td>
+                        <td>@r.Hizmet.Ad</td>
+                        <td>@r.Veteriner.Kullanici.AdSoyad</td>
+                        <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
+                        <td class="text-end">
+                            <a asp-area="" asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5 mb-3">Yönetim</h2>
 <div class="row g-3">
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title">Veterinerler</h2>
+                <h3 class="h5 card-title">Raporlar</h3>
+                <p class="card-text text-muted">Tarih aralığına göre hizmet başına randevu sayısı ve ciro.</p>
+                <a asp-controller="Raporlar" asp-action="Index" class="stretched-link">Görüntüle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h3 class="h5 card-title">Veterinerler</h3>
                 <p class="card-text text-muted">Hekim hesapları, uzmanlıkları ve verdikleri hizmetler.</p>
                 <a asp-controller="Veterinerler" asp-action="Index" class="stretched-link">Yönet</a>
             </div>
@@ -14,7 +86,7 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title">Hizmetler</h2>
+                <h3 class="h5 card-title">Hizmetler</h3>
                 <p class="card-text text-muted">Muayene, aşı gibi hizmetlerin süresi ve ücreti.</p>
                 <a asp-controller="Hizmetler" asp-action="Index" class="stretched-link">Yönet</a>
             </div>
@@ -23,7 +95,7 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title">Uzmanlık Alanları</h2>
+                <h3 class="h5 card-title">Uzmanlık Alanları</h3>
                 <p class="card-text text-muted">Veterinerlere atanan uzmanlıklar.</p>
                 <a asp-controller="Uzmanliklar" asp-action="Index" class="stretched-link">Yönet</a>
             </div>
@@ -32,7 +104,7 @@
     <div class="col-md-4">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 card-title">Çalışma Saatleri</h2>
+                <h3 class="h5 card-title">Çalışma Saatleri</h3>
                 <p class="card-text text-muted">Kliniğin haftalık açılış ve kapanış saatleri.</p>
                 <a asp-controller="CalismaSaatleri" asp-action="Index" class="stretched-link">Yönet</a>
             </div>
