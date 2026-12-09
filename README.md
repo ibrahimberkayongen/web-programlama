@@ -220,6 +220,10 @@ MCP anahtarı **MCP Anahtarlarım** sayfasında oluşturulur. Biçimi `vk_` + 32
 
 ## Ekran görüntüleri
 
+**Ana sayfa** (ziyaretçi görünümü; giriş yapan kullanıcı rolüne göre kısa yollar görür)
+
+![Ana sayfa](ekran-goruntuleri/00-ana-sayfa.png)
+
 | | |
 |---|---|
 | **Klinik bilgileri** (herkese açık) ![Klinik](ekran-goruntuleri/01-klinik.png) | **Veterinerler** (uzmanlık ve hizmete göre filtre) ![Veterinerler](ekran-goruntuleri/02-veterinerler.png) |
