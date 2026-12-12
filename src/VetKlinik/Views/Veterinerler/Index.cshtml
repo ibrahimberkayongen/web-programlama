@@ -1,7 +1,13 @@
 @model VetKlinik.ViewModels.Veterinerler.VeterinerListesiViewModel
-@{ ViewData["Title"] = "Veterinerlerimiz"; }
+@{
+    ViewData["Title"] = "Veterinerlerimiz";
+    static string BasHarfler(string adSoyad) =>
+        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+}
 
-<h1 class="h3 mb-3">Veterinerlerimiz</h1>
+<div class="vk-sayfa-basi">
+    <h1>Veterinerlerimiz</h1>
+</div>
 
 <form method="get" class="row g-2 align-items-end mb-4">
     <div class="col-sm-5">
@@ -33,22 +39,16 @@
 {
     <p class="text-muted">Bu ölçütlere uyan veteriner yok.</p>
 }
-<div class="row g-3">
+<ul class="vk-hekimler border-top">
     @foreach (var v in Model.Veterinerler)
     {
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h2 class="h5 card-title">@v.Unvan @v.Kullanici.AdSoyad</h2>
-                    <p class="mb-2">
-                        @foreach (var u in v.Uzmanliklar)
-                        {
-                            <span class="badge text-bg-light border me-1">@u.Ad</span>
-                        }
-                    </p>
-                    <a asp-action="Detay" asp-route-id="@v.Id" class="stretched-link">Profili gör</a>
-                </div>
+        <li class="vk-hekim">
+            <span class="vk-bas-harf" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
+            <div>
+                <a class="vk-hekim-ad" asp-action="Detay" asp-route-id="@v.Id">@v.Unvan @v.Kullanici.AdSoyad</a>
+                <div class="vk-hekim-uzmanlik">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</div>
             </div>
-        </div>
+            <span class="vk-hekim-git" aria-hidden="true">Profili gör</span>
+        </li>
     }
-</div>
+</ul>

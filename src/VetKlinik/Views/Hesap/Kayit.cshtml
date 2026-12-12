@@ -2,7 +2,8 @@
 @{ ViewData["Title"] = "Kayıt Ol"; }
 
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+    <div class="col-md-7 col-lg-5">
+        <div class="vk-form-kutu">
         <h1 class="h3 mb-4">Kayıt Ol</h1>
         <form asp-action="Kayit" method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -36,6 +37,7 @@
                 Zaten hesabın var mı? <a asp-action="Giris">Giriş yap</a>
             </p>
         </form>
+        </div>
     </div>
 </div>
 

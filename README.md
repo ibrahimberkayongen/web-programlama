@@ -5,81 +5,63 @@
 - **Ders Grubu:** 2A
 - **GitHub:** https://github.com/ibrahimberkayongen/web-programlama
 
-## İçindekiler
-
-1. [Proje hakkında](#proje-hakkında)
-2. [Kurulum ve çalıştırma](#kurulum-ve-çalıştırma)
-3. [Demo hesapları](#demo-hesapları)
-4. [Veri modeli (ER diyagramı)](#veri-modeli-er-diyagramı)
-5. [Roller ve yetkiler](#roller-ve-yetkiler)
-6. [Ekran görüntüleri](#ekran-görüntüleri)
-7. [REST API](#rest-api)
-8. [MCP sunucusu](#mcp-sunucusu)
-9. [CSRF koruması ve SameSite](#csrf-koruması-ve-samesite)
-10. [Hizmet-ciro raporu: GroupBy'ın SQL karşılığı](#hizmet-ciro-raporu-groupbyın-sql-karşılığı)
-11. [Testler](#testler)
-12. [Proje yapısı](#proje-yapısı)
-
 ## Proje hakkında
 
-ASP.NET Core MVC (.NET 10) ile geliştirilmiş bir veteriner kliniği randevu ve hasta takip sistemi.
+Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veteriner kliniği uygulaması. Kısaca neler var:
 
-- **Klinik yönetimi:** hizmetler (süre ve ücret), uzmanlık alanları, haftalık çalışma saatleri, veteriner hekimler ve hekimlerin haftalık müsaitlik aralıkları.
-- **Üyeler:** evcil hayvan kaydı (fotoğraf yükleme dahil), aşı geçmişi ve yaklaşan dozlar.
-- **Randevu:** hizmet ve gün seçilir, uygun hekimler ve boş saatler listelenir (jQuery ile `/api/uygun-saatler`). Randevu *Bekliyor* durumunda açılır; hekim onaylar ya da reddeder, randevuyu muayene notuyla tamamlar; üye iptal edebilir. Çakışma, klinik saatleri ve hekim müsaitliği servis katmanında denetlenir.
-- **Admin paneli:** özet kartlar, bugünün randevuları ve hizmet başına randevu/ciro raporu (`GroupBy`, jQuery ile `/api/raporlar/hizmet-ciro`).
-- **REST API:** DTO'lar, ProblemDetails hataları, OpenAPI belgesi ve Scalar test arayüzü.
-- **MCP sunucusu:** Uygulamanın işlevleri (hayvanlarım, aşı takvimi, uygun saatler, randevu oluşturma ve iptal) bir yapay zekâ asistanının çağırabileceği araçlar olarak `/mcp` adresinde sunulur. Kimlik doğrulama kullanıcı başına üretilen MCP anahtarıyla (Bearer) yapılır.
+- Klinik tarafı: hizmetler (süre ve ücretiyle), uzmanlık alanları, haftalık çalışma saatleri, veterinerler ve her veterinerin hangi gün hangi saatlerde müsait olduğu.
+- Üyeler evcil hayvanlarını kaydedebiliyor (fotoğraf da yüklenebiliyor), aşı geçmişini ve yaklaşan dozları görebiliyor.
+- Randevu: hizmet ve gün seçiliyor, o gün boş olan hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor. Randevu önce *Bekliyor* durumunda açılıyor, hekim onaylıyor ya da reddediyor, muayeneden sonra notla tamamlıyor. Üye de isterse iptal edebiliyor. Çakışma, klinik saatleri ve hekim müsaitliği kontrolleri servis katmanında.
+- Admin paneli: özet sayılar, bugünün randevuları ve hizmet başına randevu/ciro raporu (`GroupBy`, jQuery ile `/api/raporlar/hizmet-ciro`).
+- REST API (DTO'lar, ProblemDetails hataları, OpenAPI + Scalar).
+- MCP sunucusu: hayvanlarım, aşı takvimi, uygun saatler, randevu oluşturma ve iptal işlemlerini bir yapay zekâ asistanı `/mcp` üzerinden araç olarak çağırabiliyor. Giriş kullanıcıya özel MCP anahtarıyla (Bearer) yapılıyor.
 
-**Teknolojiler:** .NET 10 (SDK 10.0.401), ASP.NET Core MVC, Entity Framework Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery, xUnit.
+Kullandıklarım: .NET 10 (SDK 10.0.401), ASP.NET Core MVC, EF Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery, xUnit.
 
-**Mimari kararlar:**
+Birkaç tasarım kararı:
 
-- Controller'lar `AppDbContext`'e doğrudan erişmez. Bütün iş kuralları `Services/` altındaki servislerdedir.
-- Her servis metodu ilk parametre olarak `KullaniciBaglami` (kullanıcı id, Admin mi, Veteriner mi) alır ve `Sonuc`/`Sonuc<T>` döner. Böylece MVC, REST API ve MCP aynı kuralları ve aynı yetki filtrelerini kullanır.
-- `Sonuc` hatası API'de ProblemDetails'e çevrilir: Bulunamadı → 404, Geçersiz → 400, Çakışma → 409, Yetkisiz → 403.
-- Admin ekranları `Areas/Admin` altındadır ve `[Authorize(Roles = "Admin")]` ile korunur.
+- Controller'lar `AppDbContext`'e doğrudan erişmiyor, iş kuralları `Services/` altındaki servislerde. MVC, REST API ve MCP aynı servisleri çağırdığı için kurallar tek yerde duruyor.
+- Servis metotları ilk parametre olarak `KullaniciBaglami` (kullanıcı id, Admin mi, Veteriner mi) alıyor ve `Sonuc`/`Sonuc<T>` döndürüyor. API tarafında bu sonuç ProblemDetails'e çevriliyor: Bulunamadı → 404, Geçersiz → 400, Çakışma → 409, Yetkisiz → 403.
+- Admin ekranları `Areas/Admin` altında, `[Authorize(Roles = "Admin")]` ile korunuyor.
+- Arayüzde Bootstrap'ın hazır görünümünü kullanmak istemedim. `wwwroot/css/site.css` içinde Bootstrap değişkenlerini kendi renklerimle (koyu yeşil, açık gri zemin, randevu butonu için sarı) ezdim, başlıklarda Windows'ta hazır gelen Bahnschrift fontunu kullandım. Hizmetler kart yerine fiyat listesi gibi, hekimler de satır satır listeleniyor.
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: .NET SDK 10.0.401 veya daha yeni bir 10.0 sürümü, PostgreSQL (18 ile denendi).
+.NET SDK 10.0.401 (ya da daha yeni bir 10.0) ve PostgreSQL gerekiyor. Ben PostgreSQL 18 ile denedim.
 
 ```powershell
 git clone https://github.com/ibrahimberkayongen/web-programlama.git
 cd web-programlama
 
-# Bağlantı dizesi repoda tutulmaz, user-secrets'a yazılır. <şifre> yerine kendi PostgreSQL şifrenizi yazın.
+# Bağlantı dizesini repoya koymadım, user-secrets'ta duruyor. <şifre> yerine kendi PostgreSQL şifrenizi yazın.
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=vetklinik;Username=postgres;Password=<şifre>" --project src/VetKlinik
 
 dotnet run --project src/VetKlinik --launch-profile http
 ```
 
-Uygulama http://localhost:5075 adresinde açılır. Açılışta sırasıyla şunlar olur:
+Uygulama http://localhost:5075 adresinde açılıyor. Açılırken:
 
-1. **Migration'lar otomatik uygulanır** (`Database.MigrateAsync`). Bu yüzden `dotnet ef database update` komutunu çalıştırmak gerekmez; veritabanı yoksa oluşturulur.
-2. **Zorunlu seed** (`Data/SeedData.cs`) çalışır: roller (Admin, Veteriner, Uye), admin hesabı ve haftalık çalışma saatleri eklenir.
-3. **Demo verisi** (`Data/DemoVerisi.cs`) eklenir. Bu adım yalnızca Development ortamında ve yalnızca bir kez çalışır: `@demo.local` uzantılı bir kullanıcı varsa atlanır. İçeriği:
-   - 3 hekim ve müsaitlikleri, 5 hizmet
-   - 3 üye ve 6 evcil hayvan, aşı kayıtları
-   - Son 35 gün ile önümüzdeki 21 gün arasında her durumdan yaklaşık 40 randevu: tamamlananlar muayene notlu, ayrıca iptal edilen, reddedilen, bekleyen ve onaylanan randevular
+1. Migration'lar kendiliğinden uygulanıyor (`Database.MigrateAsync`), yani `dotnet ef database update` çalıştırmaya gerek yok. Veritabanı yoksa oluşturuluyor.
+2. `Data/SeedData.cs` rolleri (Admin, Veteriner, Uye), admin hesabını ve çalışma saatlerini ekliyor.
+3. `Data/DemoVerisi.cs` demo verisini ekliyor. Bu sadece Development ortamında ve bir kere çalışıyor (`@demo.local` uzantılı kullanıcı varsa atlıyor). İçinde 3 hekim ve müsaitlikleri, 5 hizmet, 3 üye, 6 evcil hayvan, aşı kayıtları ve son 35 gün ile önümüzdeki 21 gün arasına dağılmış yaklaşık 40 randevu var. Randevuların her durumdan olmasına dikkat ettim ki sunumda panel ve rapor boş görünmesin. Tarihler verinin eklendiği güne göre hesaplanıyor.
 
-   Amaç, sunumda panelin ve raporun dolu görünmesidir. Tarihler demo verisinin eklendiği güne göre hesaplanır. Testler ayrı bir veritabanında (`vetklinik_test`) çalışır ve demo verisini hiç kullanmaz.
+Testler ayrı bir veritabanında (`vetklinik_test`) çalışıyor, demo verisini kullanmıyor.
 
-OpenAPI belgesi `/openapi/v1.json`, Scalar arayüzü `/scalar` adresindedir (yalnızca Development).
+OpenAPI belgesi `/openapi/v1.json`, Scalar arayüzü `/scalar` adresinde (sadece Development'ta açık).
 
-> Admin parolası ödev gereği `sau` olduğu için Identity parola kuralları gevşetilmiştir: en az 3 karakter, rakam, büyük harf ya da özel karakter şartı yok. Herkese açık kayıt formu ise en az 6 karakter ister.
+> Not: Admin şifresi ödevde `sau` olarak istendiği için Identity'nin şifre kurallarını gevşettim (en az 3 karakter, rakam/büyük harf/özel karakter şartı yok). Herkese açık kayıt formunda ise en az 6 karakter isteniyor.
 
 ## Demo hesapları
 
-Bu hesaplar yalnızca yerel geliştirme ortamı içindir.
+Bunlar sadece yerelde denemek için.
 
-| Rol | E-posta | Parola |
+| Rol | E-posta | Şifre |
 |---|---|---|
 | Admin | `b231210040@sakarya.edu.tr` | `sau` |
 | Veteriner | `elif@demo.local`, `murat@demo.local`, `zeynep@demo.local` | `demo123` |
 | Üye | `ayse@demo.local` (Boncuk, Duman), `mehmet@demo.local` (Karamel, Fındık), `can@demo.local` (Zeytin, Limon) | `demo123` |
 
-Herkese açık **Kayıt Ol** sayfasından açılan hesaplar her zaman *Üye* rolündedir. Veteriner hesaplarını yalnızca Admin açabilir.
+Kayıt Ol sayfasından açılan hesaplar hep *Üye* oluyor. Veteriner hesabını sadece Admin açabiliyor.
 
 ## Veri modeli (ER diyagramı)
 
@@ -185,13 +167,13 @@ erDiagram
     }
 ```
 
-Diyagramla ilgili notlar:
+Diyagramda görünmeyen birkaç şey:
 
-- **Kullanıcı:** `Kullanici`, Identity'nin `IdentityUser` sınıfından türer. Roller Identity'nin `AspNetRoles` ve `AspNetUserRoles` tablolarındadır.
-- **Randevu durumu:** `Durum` alanı `Bekliyor`, `Onaylandi`, `Reddedildi`, `Tamamlandi` ya da `IptalEdildi` değerini alır ve veritabanında metin olarak saklanır.
-- **Kopyalanan alanlar:** `Bitis` ve `Ucret` randevu alınırken hizmetten kopyalanır. Hizmetin fiyatı sonradan değişse bile geçmiş ciro değişmez.
-- **Silme kuralları:** Randevusu olan hayvan, hekim ya da hizmet silinemez (`Restrict`); hizmet bunun yerine pasifleştirilir. Hayvan silinince aşı kayıtları da silinir (`Cascade`). Hekim silinirse aşı kaydındaki hekim alanı boşaltılır (`SetNull`).
-- **Zaman:** Tüm zamanlar kliniğin yerel saatidir ve `timestamp without time zone` kolonlarında tutulur.
+- `Kullanici`, Identity'nin `IdentityUser` sınıfından türüyor. Roller Identity'nin kendi `AspNetRoles` / `AspNetUserRoles` tablolarında.
+- Randevunun `Durum` alanı `Bekliyor`, `Onaylandi`, `Reddedildi`, `Tamamlandi` veya `IptalEdildi` olabiliyor, veritabanında metin olarak tutuluyor.
+- `Bitis` ve `Ucret` randevu alınırken hizmetten kopyalanıyor. Böylece hizmetin fiyatı sonradan değişse de eski ciro bozulmuyor.
+- Randevusu olan hayvan, hekim ya da hizmet silinemiyor (`Restrict`). Hizmet silinmek yerine pasif yapılıyor. Hayvan silinince aşı kayıtları da gidiyor (`Cascade`), hekim silinirse aşı kaydındaki hekim alanı boşalıyor (`SetNull`).
+- Bütün saatler kliniğin yerel saati, `timestamp without time zone` kolonlarında.
 
 ## Roller ve yetkiler
 
@@ -199,61 +181,55 @@ Diyagramla ilgili notlar:
 |---|---|---|---|
 | Hizmet, uzmanlık, çalışma saatleri | yönetir | okur | okur |
 | Veteriner hesapları | açar, düzenler, siler | kendi profili ve müsaitliği | listeyi okur |
-| Evcil hayvan | tümü | randevusu olan hastalarını okur | yalnızca kendi hayvanları |
-| Aşı kaydı | tümü | hastaları için ekler/düzenler | kendi hayvanlarınınkini okur |
-| Randevu | tümü | kendi randevularını onaylar, reddeder, tamamlar | alır, görür, iptal eder |
-| Muayene notu | tümü | kendi randevularına yazar | kendi hayvanlarınınkini okur |
+| Evcil hayvan | hepsi | randevusu olan hastaları | sadece kendi hayvanları |
+| Aşı kaydı | hepsi | hastalarına ekler/düzenler | kendi hayvanlarınınkini okur |
+| Randevu | hepsi | kendi randevularını onaylar, reddeder, tamamlar | alır, görür, iptal eder |
+| Muayene notu | hepsi | kendi randevularına yazar | kendi hayvanlarınınkini okur |
 | Raporlar ve admin paneli | ✔ | – | – |
 | MCP anahtarı | kendi anahtarları | kendi anahtarları | kendi anahtarları |
 
-Sahiplik kuralları servislerdeki sorguların içinde uygulanır, örneğin `Where(h => baglam.AdminMi || h.SahipId == baglam.KullaniciId)`. Başkasına ait bir kayda id ile erişmeye çalışan kullanıcı 404 alır.
+Sahiplik kontrolünü servislerdeki sorgunun içinde yapıyorum, mesela `Where(h => baglam.AdminMi || h.SahipId == baglam.KullaniciId)`. Başkasının kaydını id ile açmaya çalışan kullanıcı 404 alıyor.
 
-Kimlik doğrulama şemaları:
+Kimlik doğrulama yola göre değişiyor: MVC sayfaları Identity cookie'si ile çalışıyor. `/api/*` uçları cookie ya da `Authorization: Bearer <MCP anahtarı>` kabul ediyor; hangisinin kullanılacağına bir policy scheme karar veriyor ve giriş yoksa yönlendirme yerine 401 ProblemDetails dönüyor. `/mcp` ise sadece Bearer kabul ediyor, cookie ile gelince 401 veriyor.
 
-| Yol | Kabul edilen kimlik |
-|---|---|
-| MVC sayfaları | Identity cookie |
-| `/api/*` | Cookie **ya da** `Authorization: Bearer <MCP anahtarı>`. Bunu bir policy scheme seçer. Giriş yoksa yönlendirme yapılmaz, 401 ProblemDetails döner |
-| `/mcp` | Yalnızca `Authorization: Bearer <MCP anahtarı>`. Cookie ile 401 döner |
-
-MCP anahtarı **MCP Anahtarlarım** sayfasında oluşturulur. Biçimi `vk_` + 32 rastgele baytın Base64Url karşılığıdır. Veritabanında yalnızca SHA-256 hash'i ve ilk 8 karakteri saklanır. Ham anahtar yalnızca bir kez gösterilir. Bir kullanıcının en fazla 5 etkin anahtarı olabilir; iptal edilen anahtar hemen geçersiz olur.
+MCP anahtarı MCP Anahtarlarım sayfasından oluşturuluyor. Anahtar `vk_` + 32 rastgele baytın Base64Url hali. Veritabanına sadece SHA-256 hash'ini ve ilk 8 karakterini kaydediyorum, ham anahtar kullanıcıya bir kez gösteriliyor. Bir kullanıcının en fazla 5 aktif anahtarı olabiliyor, iptal edilen anahtar hemen geçersiz oluyor.
 
 ## Ekran görüntüleri
 
-**Ana sayfa** (ziyaretçi görünümü; giriş yapan kullanıcı rolüne göre kısa yollar görür)
+Ana sayfa (ziyaretçi olarak; giriş yapınca rolüne göre farklı butonlar çıkıyor):
 
 ![Ana sayfa](ekran-goruntuleri/00-ana-sayfa.png)
 
 | | |
 |---|---|
-| **Klinik bilgileri** (herkese açık) ![Klinik](ekran-goruntuleri/01-klinik.png) | **Veterinerler** (uzmanlık ve hizmete göre filtre) ![Veterinerler](ekran-goruntuleri/02-veterinerler.png) |
-| **Evcil hayvan detayı ve aşı takvimi** (üye) ![Evcil hayvan](ekran-goruntuleri/03-evcil-hayvan-detay.png) | **Randevu al:** uygun hekim ve saatler jQuery ile `/api/uygun-saatler`'den gelir ![Randevu al](ekran-goruntuleri/04-randevu-al.png) |
-| **Randevularım** (üye) ![Randevularım](ekran-goruntuleri/05-randevularim.png) | **Hekimin randevuları** ![Hekim](ekran-goruntuleri/06-hekim-randevulari.png) |
-| **Admin paneli** ![Admin paneli](ekran-goruntuleri/07-admin-panel.png) | **Hizmet ve ciro raporu:** jQuery ile `/api/raporlar/hizmet-ciro`'dan gelir ![Rapor](ekran-goruntuleri/08-admin-rapor.png) |
-| **Scalar** (OpenAPI test arayüzü, Bearer kutusu) ![Scalar](ekran-goruntuleri/09-scalar.png) | |
+| Klinik bilgileri ![Klinik](ekran-goruntuleri/01-klinik.png) | Veterinerler, uzmanlık ve hizmete göre filtreli ![Veterinerler](ekran-goruntuleri/02-veterinerler.png) |
+| Evcil hayvan detayı ve aşılar (üye) ![Evcil hayvan](ekran-goruntuleri/03-evcil-hayvan-detay.png) | Randevu al: hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor ![Randevu al](ekran-goruntuleri/04-randevu-al.png) |
+| Randevularım (üye) ![Randevularım](ekran-goruntuleri/05-randevularim.png) | Hekimin randevuları ![Hekim](ekran-goruntuleri/06-hekim-randevulari.png) |
+| Admin paneli ![Admin paneli](ekran-goruntuleri/07-admin-panel.png) | Hizmet ve ciro raporu, jQuery ile `/api/raporlar/hizmet-ciro`'dan ![Rapor](ekran-goruntuleri/08-admin-rapor.png) |
+| Scalar (Bearer kutusuyla) ![Scalar](ekran-goruntuleri/09-scalar.png) | |
 
 ## REST API
 
-Bütün uçlar DTO döndürür; JSON alan adları camelCase'tir. Hatalar [ProblemDetails](https://www.rfc-editor.org/rfc/rfc9457) biçimindedir.
+Uçların hepsi DTO döndürüyor, JSON alan adları camelCase. Hatalar [ProblemDetails](https://www.rfc-editor.org/rfc/rfc9457) biçiminde.
 
-| Uç | Açıklama | Yetki |
+| Uç | Ne yapıyor | Kim kullanabilir |
 |---|---|---|
 | `GET /api/veterinerler?uzmanlikId=&hizmetId=` | Filtreli hekim listesi | Herkes |
 | `GET /api/veterinerler/{id}` | Hekim detayı, yoksa 404 | Herkes |
 | `GET /api/hizmetler` | Aktif hizmetler | Herkes |
 | `GET /api/uygun-saatler?hizmetId=&tarih=&veterinerId=` | Uygun hekimler ve saatler | Giriş yapmış kullanıcı |
-| `GET /api/evcil-hayvanlar/{id}/asilar` | `{ gecmis: [...], yaklasan: [...] }` | Sahip, ilgili hekim, Admin |
-| `GET /api/randevular?durum=&baslangic=&bitis=` | Rolüne göre filtrelenmiş randevular | Giriş yapmış kullanıcı |
+| `GET /api/evcil-hayvanlar/{id}/asilar` | `{ gecmis: [...], yaklasan: [...] }` | Sahibi, ilgili hekim, Admin |
+| `GET /api/randevular?durum=&baslangic=&bitis=` | Role göre filtrelenmiş randevular | Giriş yapmış kullanıcı |
 | `GET /api/randevular/{id}` | Randevu detayı | Giriş yapmış kullanıcı (kendi kaydı) |
-| `POST /api/randevular` | 201 + `Location`; hata olursa 400/404/409 | Üye, Admin |
-| `POST /api/randevular/{id}/onayla` | 200; hata olursa 400/404 | Admin, Veteriner |
+| `POST /api/randevular` | 201 + `Location`; hata varsa 400/404/409 | Üye, Admin |
+| `POST /api/randevular/{id}/onayla` | 200; hata varsa 400/404 | Admin, Veteriner |
 | `POST /api/randevular/{id}/reddet` | 200; gövde: `{ "redNedeni": "…" }` | Admin, Veteriner |
-| `POST /api/randevular/{id}/iptal` | 200; hata olursa 400/404 | Üye, Admin |
+| `POST /api/randevular/{id}/iptal` | 200; hata varsa 400/404 | Üye, Admin |
 | `GET /api/raporlar/hizmet-ciro?baslangic=&bitis=` | Hizmet başına randevu sayısı ve ciro | Admin |
 
-Aşağıdaki örnekler `ayse@demo.local` hesabıyla uygulama çalışırken alınmış gerçek yanıtlardır; bazı yanıtlar kısaltılmıştır. PowerShell'de `curl` yerine `curl.exe` yazın.
+Aşağıdaki örnekleri uygulama çalışırken `ayse@demo.local` hesabıyla aldım, bazılarını kısalttım. PowerShell'de `curl` yerine `curl.exe` yazmak gerekiyor.
 
-**Hizmet listesi (anonim):**
+Hizmet listesi (giriş yapmadan):
 
 ```http
 GET /api/hizmetler
@@ -263,7 +239,7 @@ GET /api/hizmetler
  {"id":5,"ad":"Diş Temizliği","aciklama":"Diş taşı temizliği ve ağız bakımı","sureDakika":60,"ucret":1200.00}, …]
 ```
 
-**Uygun saatler:**
+Uygun saatler:
 
 ```http
 GET /api/uygun-saatler?hizmetId=4&tarih=2026-12-09
@@ -273,7 +249,7 @@ GET /api/uygun-saatler?hizmetId=4&tarih=2026-12-09
   "saatler":["2026-12-09T09:00:00","2026-12-09T09:15:00", …]}, …]
 ```
 
-**Randevu oluşturma (Bearer):**
+Randevu oluşturma (Bearer ile):
 
 ```powershell
 '{"evcilHayvanId":5,"hizmetId":4,"veterinerId":3,"baslangic":"2026-12-09T10:30:00"}' | Set-Content randevu.json
@@ -290,7 +266,7 @@ Location: http://localhost:5075/api/randevular/52
  "durum":"Bekliyor","redNedeni":null,"muayeneNotu":null}
 ```
 
-**Aynı istek cookie ile ve antiforgery başlığı olmadan** (gerekçesi [aşağıda](#csrf-koruması-ve-samesite)):
+Aynı istek cookie ile ama antiforgery başlığı olmadan gönderilirse reddediliyor (neden böyle yaptığımı [CSRF kısmında](#csrf-koruması-ve-samesite) yazdım):
 
 ```http
 400 Bad Request
@@ -298,41 +274,31 @@ Location: http://localhost:5075/api/randevular/52
  "detail":"Oturum çereziyle yapılan API isteklerinde RequestVerificationToken başlığı zorunludur. Alternatif: Authorization: Bearer <MCP anahtarı>."}
 ```
 
-**İptal (Bearer):** `POST /api/randevular/52/iptal` → `200 OK`, gövdede `"durum":"IptalEdildi"`.
+İptal (Bearer ile): `POST /api/randevular/52/iptal` → `200 OK`, gövdede `"durum":"IptalEdildi"`.
 
 ### Scalar'da Bearer kullanımı
 
-OpenAPI belgesine bir document transformer ile `Bearer` güvenlik şeması eklenmiştir (`Program.cs`). Kullanmak için:
-
-1. **MCP Anahtarlarım** sayfasından bir anahtar oluşturun.
-2. `/scalar` sayfasındaki **Authentication → Bearer Token** kutusuna anahtarı yapıştırın.
-3. POST uçlarını **Test Request** ile deneyin. Scalar her isteğe `Authorization: Bearer …` başlığını ekler.
-
-GET uçları anahtarsız da çalışır: tarayıcıda giriş yapılmışsa cookie kullanılır, herkese açık uçlar ise kimlik istemez.
+OpenAPI belgesine `Program.cs` içinde bir document transformer ile `Bearer` güvenlik şeması ekledim. Denemek için MCP Anahtarlarım sayfasından bir anahtar oluşturup `/scalar` sayfasındaki Authentication → Bearer Token kutusuna yapıştırmak yeterli. Sonra POST uçları Test Request ile denenebiliyor, Scalar her isteğe `Authorization: Bearer …` ekliyor. GET uçları anahtarsız da çalışıyor (tarayıcıda giriş yapılmışsa cookie kullanılıyor, herkese açık uçlar zaten kimlik istemiyor).
 
 ## MCP sunucusu
 
-Sunucu, `ModelContextProtocol.AspNetCore` paketiyle aynı uygulamanın içinde `/mcp` adresinde Streamable HTTP taşımasıyla (stateless) çalışır. Araç sınıfları `Mcp/` klasöründedir. Araçlar yalnızca `KullaniciBaglami` oluşturur, ilgili servisi çağırır ve sonucu Türkçe metne çevirir. Hata durumunda exception fırlatmazlar, servisin mesajını metin olarak döndürürler. Bu yüzden MCP, web arayüzüyle aynı yetki ve randevu kurallarına tabidir.
+MCP sunucusu `ModelContextProtocol.AspNetCore` paketiyle aynı uygulamanın içinde, `/mcp` adresinde Streamable HTTP (stateless) olarak çalışıyor. Araç sınıfları `Mcp/` klasöründe. Araçlar kendi başına iş yapmıyor: `KullaniciBaglami` oluşturup ilgili servisi çağırıyor ve sonucu Türkçe metne çeviriyor. Hata olunca exception atmak yerine servisin mesajını metin olarak döndürüyor. Bu sayede MCP de web arayüzüyle aynı yetki ve randevu kurallarına tabi.
 
-| Araç | Davranış | Tür |
+| Araç | Ne yapıyor | Tür |
 |---|---|---|
 | `evcil_hayvanlarim()` | Çağıranın hayvanları (ad, tür, ırk, yaş) | okuma |
-| `uygun_saatler(hizmetId, tarih)` | Boş hekimler ve saatler; ayrıca aktif hizmetler (id + ad) | okuma |
+| `uygun_saatler(hizmetId, tarih)` | Boş hekimler ve saatler, yanında aktif hizmetler (id + ad) | okuma |
 | `asi_takvimi(hayvanAdi, hayvanId?)` | Geçmiş ve yaklaşan aşılar | okuma |
-| `randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic, hayvanId?)` | *Bekliyor* durumunda randevu açar; saat doluysa nedenini ve en yakın boş saati bildirir | yazma |
+| `randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic, hayvanId?)` | *Bekliyor* durumunda randevu açar; saat doluysa nedenini ve en yakın boş saati söyler | yazma |
 | `randevu_iptal(randevuId)` | Çağıranın kendi randevusunu iptal eder | yazma |
 
-Hayvan adı yalnızca çağıranın kendi hayvanları içinde aranır; büyük/küçük harf duyarsızdır ve Türkçe kurallara uyar (`İ/i`). Aynı adda birden fazla hayvan varsa adaylar `hayvanId` ile listelenir ve hangisinin kastedildiği sorulur.
+Hayvan adı sadece çağıranın kendi hayvanları içinde aranıyor, büyük/küçük harfe bakmıyor ve Türkçe `İ/i` dönüşümünü doğru yapıyor. Aynı isimde iki hayvan varsa ikisini `hayvanId` ile listeleyip hangisi olduğunu soruyor.
 
-**Bağlanma:**
+Bağlanmak için MCP Anahtarlarım sayfasından anahtar oluşturup, MCP istemcisinde adres olarak `http://localhost:5075/mcp` (Streamable HTTP) girmek ve `Authorization: Bearer vk_…` başlığını eklemek gerekiyor.
 
-1. **MCP Anahtarlarım** sayfasında bir anahtar oluşturun.
-2. MCP istemcisinde sunucu adresi olarak `http://localhost:5075/mcp` girin. Taşıma türü Streamable HTTP olmalı.
-3. Başlık olarak `Authorization: Bearer vk_…` ekleyin.
+Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan. Her istekte `Accept: application/json, text/event-stream` başlığı olmalı, yanıt SSE biçiminde (`event: message` / `data: …`) geliyor.
 
-Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan alınmıştır. Her istek `Accept: application/json, text/event-stream` başlığı taşımalıdır; yanıt SSE biçiminde (`event: message` / `data: …`) döner.
-
-**`initialize`:**
+`initialize`:
 
 ```json
 → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},
@@ -341,7 +307,7 @@ Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan alınmıştır. Her iste
    "serverInfo":{"name":"VetKlinik","version":"1.0.0.0"}},"id":1,"jsonrpc":"2.0"}
 ```
 
-**`tools/list`** (ilk araç gösteriliyor):
+`tools/list` (sadece ilk araç açık yazıldı):
 
 ```json
 → {"jsonrpc":"2.0","id":2,"method":"tools/list"}
@@ -352,7 +318,7 @@ Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan alınmıştır. Her iste
    "id":2,"jsonrpc":"2.0"}
 ```
 
-**`tools/call`:**
+`tools/call`:
 
 ```json
 → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"evcil_hayvanlarim","arguments":{}}}
@@ -362,40 +328,25 @@ Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan alınmıştır. Her iste
 ← {"result":{"content":[{"type":"text","text":"Boncuk aşı takvimi\n\nYaklaşan dozlar:\n- Karma (FVRCP): 23.12.2026\n- Kuduz: 10.08.2027\n\nGeçmiş:\n- Kuduz: 10.08.2026 (sonraki doz 10.08.2027)\n- Karma (FVRCP): 23.12.2025 (sonraki doz 23.12.2026)"}]},"id":4,"jsonrpc":"2.0"}
 ```
 
-Anahtar gönderilmezse ya da anahtar iptal edilmişse sunucu `401` ve ProblemDetails (`"title":"Giriş yapılmamış"`) döner.
+Anahtar yoksa ya da iptal edilmişse sunucu `401` ve ProblemDetails (`"title":"Giriş yapılmamış"`) dönüyor.
 
 ## CSRF koruması ve SameSite
 
-**MVC formları:** Tüm POST action'larında `[ValidateAntiForgeryToken]` var. Form tag helper'ı gizli `__RequestVerificationToken` alanını kendisi ekler.
+MVC formlarında sorun yok: bütün POST action'larında `[ValidateAntiForgeryToken]` var, form tag helper'ı gizli `__RequestVerificationToken` alanını kendisi ekliyor.
 
-**`/api` uçları:** Uygulamanın kendi middleware'i (`Auth/ApiAntiforgery.cs`) şu kuralı uygular:
+`/api` uçları için `Auth/ApiAntiforgery.cs` içinde küçük bir middleware yazdım. Kuralı şu:
 
-| İstek | Antiforgery başlığı |
-|---|---|
-| Cookie ile gelen `POST`/`PUT`/`PATCH`/`DELETE` | **Zorunlu:** `RequestVerificationToken` başlığı. Yoksa ya da geçersizse 400 ProblemDetails döner |
-| `Authorization: Bearer <MCP anahtarı>` ile gelen yazma istekleri | Gerekmez |
-| `GET`/`HEAD`/`OPTIONS` istekleri | Gerekmez |
+- Cookie ile gelen `POST`/`PUT`/`PATCH`/`DELETE` isteklerinde `RequestVerificationToken` başlığı zorunlu, yoksa ya da yanlışsa 400 ProblemDetails dönüyor.
+- `Authorization: Bearer <MCP anahtarı>` ile gelen yazma isteklerinde gerekmiyor.
+- `GET`/`HEAD`/`OPTIONS` isteklerinde gerekmiyor.
 
-Bu kuralların gerekçeleri:
+Neden böyle: tarayıcı oturum cookie'sini isteğe kendiliğinden ekliyor, yani başka bir sitedeki bir form ya da script kullanıcının adına `/api/randevular/5/iptal` gibi bir istek atabilir (CSRF). Antiforgery token'ı ise sadece bizim sayfalarımızda var ve saldırgan site onu okuyamıyor. Bearer'da bu risk yok, çünkü tarayıcı `Authorization` başlığını başka bir siteden gelen isteğe kendisi eklemiyor; anahtarı bilmeyen biri isteği yapamıyor. MCP istemcileri, Scalar ve betikler bu yolu kullanıyor. GET'ler veri değiştirmiyor, CORS da açık olmadığı için başka bir site yanıtı okuyamıyor.
 
-- **Cookie ile yazma isteği:** Tarayıcı oturum cookie'sini isteğe kendiliğinden ekler. Bu yüzden başka bir sitedeki form ya da script, kullanıcının adına `/api/randevular/5/iptal` gibi bir istek gönderebilir (CSRF). Antiforgery token'ı ise yalnızca bizim sayfalarımızda bulunur. Saldırgan site bu token'ı okuyamaz, dolayısıyla isteği tamamlayamaz.
-- **Bearer ile yazma isteği:** Tarayıcı `Authorization` başlığını başka bir siteden gelen isteğe kendiliğinden eklemez. Anahtarı bilmeyen bir saldırgan bu isteği yapamaz, bu yüzden CSRF riski yoktur. MCP istemcileri, Scalar ve betikler bu yolu kullanır.
-- **GET istekleri:** GET istekleri veri değiştirmez. CORS açık olmadığından başka bir site bu isteklerin yanıtını da okuyamaz.
-
-**SameSite:** Identity cookie'si şu şekilde gelir: `Set-Cookie: .AspNetCore.Identity.Application=…; path=/; samesite=lax; httponly`.
-
-- **`Lax` davranışı:** Tarayıcı bu cookie'yi başka bir siteden gelen `POST`, `fetch` ya da iframe isteklerine eklemez. Yalnızca üst düzey `GET` gezinmelerinde (bir bağlantıya tıklama gibi) gönderir. Bu, CSRF'e karşı ikinci bir savunma katmanıdır.
-- **Tek başına yeterli değil:** SameSite eski tarayıcılarda desteklenmeyebilir. Ayrıca aynı site sayılan alt alan adlarından gelen saldırıları engellemez. Bu nedenle token denetimi asıl korumadır, SameSite ise ek katmandır.
-- **`HttpOnly`:** Bu bayrak sayesinde cookie JavaScript'ten okunamaz; bir XSS açığı olsa bile oturum çalınamaz.
+SameSite tarafında Identity cookie'si şöyle geliyor: `Set-Cookie: .AspNetCore.Identity.Application=…; path=/; samesite=lax; httponly`. `Lax` olduğu için tarayıcı bu cookie'yi başka siteden gelen `POST`, `fetch` veya iframe isteklerine eklemiyor, sadece bir linke tıklamak gibi üst düzey `GET` gezinmelerinde gönderiyor. Bu ikinci bir koruma oluyor ama tek başına yetmiyor: eski tarayıcılarda olmayabilir ve aynı site sayılan alt alan adlarından gelen saldırıyı durdurmuyor. O yüzden asıl koruma token kontrolü. `HttpOnly` da cookie'nin JavaScript'ten okunmasını engelliyor, XSS olsa bile oturum çalınamıyor.
 
 ## Hizmet-ciro raporu: GroupBy'ın SQL karşılığı
 
-Spec'teki rapor tanımı:
-
-- Sayıma yalnızca *Onaylandı* ve *Tamamlandı* durumundaki randevular girer.
-- Ciro, *Tamamlandı* randevuların `Ucret` toplamıdır.
-
-`Services/RaporService.cs` bu tanımı tek bir LINQ sorgusuyla hesaplar:
+Raporda sayıma sadece *Onaylandı* ve *Tamamlandı* randevular giriyor, ciro da *Tamamlandı* olanların `Ucret` toplamı. `Services/RaporService.cs` bunu tek bir LINQ sorgusuyla hesaplıyor:
 
 ```csharp
 var satirlar = await db.Randevular.AsNoTracking()
@@ -413,7 +364,7 @@ var satirlar = await db.Randevular.AsNoTracking()
     .ToListAsync();
 ```
 
-EF Core bu sorguyu PostgreSQL'e tek bir `GROUP BY` sorgusu olarak çevirir. Aşağıdaki SQL, uygulama logundan alınmıştır:
+EF Core bunu tek bir `GROUP BY` sorgusuna çeviriyor. Uygulama logundan aldığım SQL:
 
 ```sql
 SELECT r."HizmetId", h."Ad", count(*)::int,
@@ -429,17 +380,9 @@ WHERE r."Durum" IN ('Onaylandi', 'Tamamlandi') AND r."Baslangic" >= @alt AND r."
 GROUP BY r."HizmetId", h."Ad"
 ```
 
-LINQ ifadeleri SQL'e şöyle çevrilir:
+`g.Count(koşul)` PostgreSQL'in `count(*) FILTER (WHERE …)` söz dizimine, `g.Sum(koşul ? Ucret : 0)` ise `sum(CASE WHEN … THEN … ELSE 0 END)` ifadesine dönüşüyor. Grupta hiç satır yoksa `sum` NULL döndüğü için EF bir de `COALESCE(…, 0.0)` ekliyor. Yani gruplama, sayma ve toplama veritabanında yapılıyor, belleğe sadece hizmet başına birer özet satır geliyor. Sıralamayı (ciro azalan, ad artan) bu küçük liste üzerinde yapıyorum.
 
-| LINQ | SQL | Açıklama |
-|---|---|---|
-| `g.Count(koşul)` | `count(*) FILTER (WHERE …)` | PostgreSQL'in koşullu toplama söz dizimi |
-| `g.Sum(koşul ? Ucret : 0)` | `sum(CASE WHEN … THEN … ELSE 0 END)` | Koşullu toplam |
-| — | `COALESCE(…, 0.0)` | Grupta hiç satır yoksa `sum` NULL döner; `COALESCE` bunu 0'a çevirir |
-
-Gruplama, sayma ve toplama veritabanında yapılır. Belleğe randevu satırları değil, yalnızca hizmet başına birer özet satır gelir. Sıralama (ciro azalan, ad artan) bu küçük sonuç listesi üzerinde yapılır.
-
-Admin panelindeki "Bu ayın cirosu" kartı da aynı metodu ayın ilk ve son günüyle çağırır. Böylece panel ve rapor her zaman aynı sonucu verir.
+Admin panelindeki "Bu ayın cirosu" da aynı metodu ayın ilk ve son günüyle çağırıyor, böylece panel ve rapor hep aynı rakamı gösteriyor.
 
 ## Testler
 
@@ -447,41 +390,33 @@ Admin panelindeki "Bu ayın cirosu" kartı da aynı metodu ayın ilk ve son gün
 dotnet test --disable-build-servers
 ```
 
-Testler xUnit ile yazıldı; toplam **62** test var. Gerçek PostgreSQL üzerinde, ayrı bir `vetklinik_test` veritabanında çalışırlar:
+xUnit ile 62 test yazdım. Testler gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
 
-- Bağlantı dizesi user-secrets'tan okunur; yalnızca veritabanı adı değiştirilir.
-- Veritabanı her test oturumunun başında silinip migration'larla yeniden kurulur.
+Test ettiğim konular:
 
-Kapsanan konular:
-
-- **Randevu oluşturma:**
-  - geçmiş saat, kapalı gün, klinik saatleri ve hekim müsaitliği
-  - pasif hizmet ve hekimin vermediği hizmet
-  - çakışma ve en yakın boş saat önerisi; bitişik randevular çakışma sayılmaz
-  - aynı hayvanın başka hekimle çakışan randevusu
-  - aynı saate eş zamanlı gelen iki istekten yalnızca birinin başarılı olması
-  - bitiş saati ve ücretin hizmetten kopyalanması
-- **Durum geçişleri:** onay, red, iptal ve tamamlama, rol ve sahiplik kontrolleri
-- **Uygun saatler** hesaplaması (15 dakikalık adımlar, dolu ve geçmiş saatler)
-- **Sahiplik filtreleri**, rol bazlı listeleme ve silme kısıtları (randevusu olan kayıt silinemez)
-- **MCP anahtarı:** oluşturma, hash'leme, 5 anahtar sınırı, iptal
-- **Hizmet-ciro raporu ve panel özeti**
+- Randevu oluşturma: geçmiş saat, kapalı gün, klinik saatleri, hekim müsaitliği, pasif hizmet, hekimin vermediği hizmet, çakışma ve en yakın boş saat önerisi (bitişik randevular çakışma sayılmıyor), aynı hayvanın başka hekimle çakışan randevusu, aynı saate aynı anda gelen iki istekten sadece birinin geçmesi, bitiş saati ve ücretin hizmetten kopyalanması.
+- Durum geçişleri: onay, red, iptal, tamamlama ve bunların rol/sahiplik kontrolleri.
+- Uygun saat hesabı (15 dakikalık adımlar, dolu ve geçmiş saatler).
+- Sahiplik filtreleri, role göre listeleme ve silme kısıtları.
+- MCP anahtarı: oluşturma, hash'leme, 5 anahtar sınırı, iptal.
+- Hizmet-ciro raporu ve panel özeti.
 
 ## Proje yapısı
 
 ```text
 src/VetKlinik/
-  Areas/Admin/        Admin paneli, rapor sayfası, hizmet/uzmanlık/çalışma saati/veteriner yönetimi
+  Areas/Admin/        Admin paneli, rapor, hizmet/uzmanlık/çalışma saati/veteriner yönetimi
   Auth/               KullaniciBaglami, roller, MCP anahtarı şeması, API antiforgery middleware'i
   Controllers/        MVC controller'ları
-  Controllers/Api/    REST API controller'ları ve Sonuc → ProblemDetails çevirisi
+  Controllers/Api/    REST API controller'ları, Sonuc → ProblemDetails
   Data/               AppDbContext, migration'lar, SeedData, DemoVerisi
   Dtos/               API çıktıları
   Mcp/                MCP araçları
   Models/             Entity sınıfları
-  Services/           İş kuralları (tüm katmanların ortak kullandığı servisler)
+  Services/           İş kuralları (hepsinin ortak kullandığı servisler)
   ViewModels/, Views/ MVC görünümleri
-  wwwroot/js/         randevu-al.js ve hizmet-ciro.js (jQuery), Türkçe doğrulama düzeltmesi
+  wwwroot/css/        site.css (tema)
+  wwwroot/js/         randevu-al.js, hizmet-ciro.js (jQuery), Türkçe doğrulama düzeltmesi
 tests/VetKlinik.Tests/  xUnit testleri
-ekran-goruntuleri/      README görselleri
+ekran-goruntuleri/      README'deki görseller
 ```

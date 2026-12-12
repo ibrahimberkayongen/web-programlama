@@ -3,133 +3,116 @@
     ViewData["Title"] = "Ana Sayfa";
     var telefonBaglantisi = "tel:" + new string(Model.Telefon.Where(c => char.IsDigit(c) || c == '+').ToArray());
     var girisYapti = User.Identity?.IsAuthenticated == true;
+    static string BasHarfler(string adSoyad) =>
+        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
 }
 
-<section class="p-4 p-md-5 mb-4 bg-light border rounded-3">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-7">
-            <p class="text-primary fw-semibold mb-2">Evcil dostlarınız için güvenilir bakım</p>
-            <h1 class="display-5 fw-bold mb-3">@Model.Ad</h1>
-            <p class="lead mb-4">
-                Muayene, aşı ve tedavi randevunuzu çevrim içi alın; hekiminizi ve saatinizi siz seçin.
-            </p>
+<section class="vk-tabela" aria-labelledby="klinikAdi">
+    <div>
+        <h1 id="klinikAdi" class="vk-tabela-ad">@Model.Ad</h1>
+        <p class="vk-tabela-yazi">
+            Muayene, aşı ve tedavi randevunuzu çevrim içi alın; hekiminizi ve saatinizi siz seçin.
+        </p>
 
-            @if (!girisYapti)
+        @if (!girisYapti)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Hesap" asp-action="Giris"
+                   asp-route-returnUrl="@Url.Action("Al", "Randevular")"
+                   class="btn btn-randevu btn-lg">Randevu al</a>
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary btn-lg">Kayıt ol</a>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Randevu almak için üye girişi gerekir.</p>
+        }
+        else if (User.IsInRole(Roller.Uye))
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Randevular" asp-action="Al" class="btn btn-randevu btn-lg">Randevu al</a>
+                <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevularım</a>
+                <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hayvanlarım</a>
+            </div>
+        }
+        else if (User.IsInRole(Roller.Veteriner))
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Randevular" asp-action="Index" class="btn btn-primary btn-lg">Randevularım</a>
+                <a asp-controller="Musaitlik" asp-action="Index" class="btn btn-outline-primary btn-lg">Müsaitliğim</a>
+                <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hastalarım</a>
+            </div>
+        }
+        else if (User.IsInRole(Roller.Admin))
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg">Admin Paneli</a>
+                <a asp-area="" asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevular</a>
+                <a asp-area="Admin" asp-controller="Raporlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Raporlar</a>
+            </div>
+        }
+    </div>
+
+    <dl class="vk-tabela-iletisim mb-0">
+        <dt>Telefon</dt>
+        <dd><a class="vk-telefon" href="@telefonBaglantisi">@Model.Telefon</a></dd>
+        <dt>Adres</dt>
+        <dd>@Model.Adres</dd>
+        <dt>Çalışma saatleri</dt>
+        <dd class="mb-0"><a asp-controller="Klinik" asp-action="Index">Haftalık saatleri gör</a></dd>
+    </dl>
+</section>
+
+<div class="row g-5">
+    <section class="col-lg-7" aria-labelledby="hizmetlerBaslik">
+        <div class="vk-bolum-basi">
+            <h2 id="hizmetlerBaslik">Hizmetler ve ücretler</h2>
+            @if (Model.HizmetSayisi > Model.OneCikanHizmetler.Count)
             {
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary btn-lg">Kayıt ol</a>
-                    <a asp-controller="Hesap" asp-action="Giris"
-                       asp-route-returnUrl="@Url.Action("Al", "Randevular")"
-                       class="btn btn-outline-primary btn-lg">Randevu al</a>
-                </div>
-                <p class="small text-muted mt-2 mb-0">Randevu almak için üye girişi gerekir.</p>
-            }
-            else if (User.IsInRole(Roller.Uye))
-            {
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-controller="Randevular" asp-action="Al" class="btn btn-primary btn-lg">Randevu al</a>
-                    <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevularım</a>
-                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hayvanlarım</a>
-                </div>
-            }
-            else if (User.IsInRole(Roller.Veteriner))
-            {
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-controller="Randevular" asp-action="Index" class="btn btn-primary btn-lg">Randevularım</a>
-                    <a asp-controller="Musaitlik" asp-action="Index" class="btn btn-outline-primary btn-lg">Müsaitliğim</a>
-                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hastalarım</a>
-                </div>
-            }
-            else if (User.IsInRole(Roller.Admin))
-            {
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg">Admin Paneli</a>
-                    <a asp-area="" asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevular</a>
-                    <a asp-area="Admin" asp-controller="Raporlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Raporlar</a>
-                </div>
+                <a asp-controller="Klinik" asp-action="Index">Tüm hizmetler (@Model.HizmetSayisi)</a>
             }
         </div>
 
-        <div class="col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 card-title mb-3">İletişim</h2>
-                    <dl class="row mb-0">
-                        <dt class="col-4">Adres</dt>
-                        <dd class="col-8">@Model.Adres</dd>
-                        <dt class="col-4">Telefon</dt>
-                        <dd class="col-8"><a href="@telefonBaglantisi">@Model.Telefon</a></dd>
-                    </dl>
-                    <hr />
-                    <a asp-controller="Klinik" asp-action="Index" class="card-link">Çalışma saatleri ve tüm bilgiler</a>
-                </div>
-            </div>
+        @if (Model.OneCikanHizmetler.Count == 0)
+        {
+            <p class="text-muted mt-3">Şu an listelenecek hizmet yok.</p>
+        }
+        <ul class="vk-fiyat-listesi">
+            @foreach (var h in Model.OneCikanHizmetler)
+            {
+                <li>
+                    <span class="vk-fiyat-ad">@h.Ad</span>
+                    <span class="vk-fiyat-nokta" aria-hidden="true"></span>
+                    <span class="vk-fiyat-sure">@h.SureDakika dk</span>
+                    <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
+                    @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                    {
+                        <span class="vk-fiyat-aciklama">@h.Aciklama</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="col-lg-5" aria-labelledby="hekimlerBaslik">
+        <div class="vk-bolum-basi">
+            <h2 id="hekimlerBaslik">Hekimler</h2>
+            <a asp-controller="Veterinerler" asp-action="Index">Tüm hekimler (@Model.HekimSayisi)</a>
         </div>
-    </div>
-</section>
 
-<section class="mb-5">
-    <div class="d-flex justify-content-between align-items-baseline mb-3">
-        <h2 class="h4 mb-0">Hizmetlerimiz</h2>
-        @if (Model.HizmetSayisi > Model.OneCikanHizmetler.Count)
+        @if (Model.Hekimler.Count == 0)
         {
-            <a asp-controller="Klinik" asp-action="Index">Tüm hizmetler (@Model.HizmetSayisi)</a>
+            <p class="text-muted mt-3">Şu an listelenecek hekim yok.</p>
         }
-    </div>
-
-    @if (Model.OneCikanHizmetler.Count == 0)
-    {
-        <p class="text-muted">Şu an listelenecek hizmet yok.</p>
-    }
-    <div class="row g-3">
-        @foreach (var h in Model.OneCikanHizmetler)
-        {
-            <div class="col-sm-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h3 class="h6 card-title">@h.Ad</h3>
-                        @if (!string.IsNullOrWhiteSpace(h.Aciklama))
-                        {
-                            <p class="card-text small text-muted">@h.Aciklama</p>
-                        }
+        <ul class="vk-hekimler">
+            @foreach (var v in Model.Hekimler)
+            {
+                <li class="vk-hekim">
+                    <span class="vk-bas-harf" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
+                    <div>
+                        <a class="vk-hekim-ad" asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@v.Id">@v.Unvan @v.Kullanici.AdSoyad</a>
+                        <div class="vk-hekim-uzmanlik">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</div>
                     </div>
-                    <div class="card-footer bg-transparent d-flex justify-content-between small">
-                        <span>@h.SureDakika dk</span>
-                        <span class="fw-semibold">@h.Ucret.ToString("C")</span>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-</section>
-
-<section class="mb-4">
-    <div class="d-flex justify-content-between align-items-baseline mb-3">
-        <h2 class="h4 mb-0">Hekimlerimiz</h2>
-        <a asp-controller="Veterinerler" asp-action="Index">Tüm hekimler (@Model.HekimSayisi)</a>
-    </div>
-
-    @if (Model.Hekimler.Count == 0)
-    {
-        <p class="text-muted">Şu an listelenecek hekim yok.</p>
-    }
-    <div class="row g-3">
-        @foreach (var v in Model.Hekimler)
-        {
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h3 class="h6 card-title">@v.Unvan @v.Kullanici.AdSoyad</h3>
-                        <p class="mb-2">
-                            @foreach (var u in v.Uzmanliklar)
-                            {
-                                <span class="badge text-bg-light border me-1">@u.Ad</span>
-                            }
-                        </p>
-                        <a asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@v.Id" class="stretched-link">Profili gör</a>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-</section>
+                    <span class="vk-hekim-git" aria-hidden="true">Profil</span>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

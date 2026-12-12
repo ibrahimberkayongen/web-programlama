@@ -1,63 +1,79 @@
-﻿<!DOCTYPE html>
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Ayarlar
+@{
+    var klinikAdi = Ayarlar["Klinik:Ad"] ?? "VetKlinik";
+    var klinikAdres = Ayarlar["Klinik:Adres"];
+    var klinikTelefon = Ayarlar["Klinik:Telefon"];
+    var aktifAlan = ViewContext.RouteData.Values["area"] as string ?? "";
+    var aktifController = ViewContext.RouteData.Values["controller"] as string ?? "";
+    string Aktif(string controller, string alan = "") =>
+        string.Equals(aktifController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(aktifAlan, alan, StringComparison.OrdinalIgnoreCase) ? "aktif" : "";
+    string? AktifAria(string controller, string alan = "") => Aktif(controller, alan) == "" ? null : "page";
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetKlinik</title>
+    <meta name="theme-color" content="#1E4D43" />
+    <title>@ViewData["Title"] - @klinikAdi</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="vk-ust">
+        <nav class="navbar navbar-expand-lg" aria-label="Ana menü">
+            <div class="container-fluid px-lg-4">
+                <a class="vk-marka" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="vk-kunye" aria-hidden="true"></span>
+                    <span>@klinikAdi</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu"
+                        aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse justify-content-between" id="anaMenu">
+                    <ul class="navbar-nav">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link @Aktif("Klinik")" aria-current="@AktifAria("Klinik")" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+                            <a class="nav-link @Aktif("Veterinerler")" aria-current="@AktifAria("Veterinerler")" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">
+                                <a class="nav-link @Aktif("EvcilHayvanlar")" aria-current="@AktifAria("EvcilHayvanlar")" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">
                                     @(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : User.IsInRole(Roller.Veteriner) ? "Hastalarım" : "Evcil Hayvanlar")
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevular" asp-action="Index">
+                                <a class="nav-link @Aktif("Randevular")" aria-current="@AktifAria("Randevular")" asp-area="" asp-controller="Randevular" asp-action="Index">
                                     @(User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım")
                                 </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="McpAnahtarlari" asp-action="Index">MCP Anahtarlarım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Musaitlik" asp-action="Index">Müsaitliğim</a>
+                                <a class="nav-link @Aktif("Musaitlik")" aria-current="@AktifAria("Musaitlik")" asp-area="" asp-controller="Musaitlik" asp-action="Index">Müsaitliğim</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Profil" asp-action="Duzenle">Profilim</a>
+                                <a class="nav-link @Aktif("Profil")" aria-current="@AktifAria("Profil")" asp-area="" asp-controller="Profil" asp-action="Duzenle">Profilim</a>
+                            </li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("McpAnahtarlari")" aria-current="@AktifAria("McpAnahtarlari")" asp-area="" asp-controller="McpAnahtarlari" asp-action="Index">MCP Anahtarlarım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a>
+                                <a class="nav-link @(aktifAlan == "Admin" ? "aktif" : "")" aria-current="@(aktifAlan == "Admin" ? "page" : null)" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a>
                             </li>
                         }
                     </ul>
@@ -66,8 +82,9 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <main role="main" class="vk-govde">
+        <div class="container">
             @if (TempData["Bilgi"] is string bilgi)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -83,12 +100,13 @@
                 </div>
             }
             @RenderBody()
-        </main>
-    </div>
+        </div>
+    </main>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik
+    <footer class="vk-alt">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span><strong>@klinikAdi</strong>, @klinikAdres. Telefon: @klinikTelefon</span>
+            <a asp-area="" asp-controller="Klinik" asp-action="Index">Çalışma saatleri</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
