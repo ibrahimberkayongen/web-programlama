@@ -206,7 +206,7 @@ Ana sayfa (ziyaretçi olarak; giriş yapınca rolüne göre farklı butonlar ç�
 | Evcil hayvan detayı ve aşılar (üye) ![Evcil hayvan](ekran-goruntuleri/03-evcil-hayvan-detay.png) | Randevu al: hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor ![Randevu al](ekran-goruntuleri/04-randevu-al.png) |
 | Randevularım (üye) ![Randevularım](ekran-goruntuleri/05-randevularim.png) | Hekimin randevuları ![Hekim](ekran-goruntuleri/06-hekim-randevulari.png) |
 | Admin paneli ![Admin paneli](ekran-goruntuleri/07-admin-panel.png) | Hizmet ve ciro raporu, jQuery ile `/api/raporlar/hizmet-ciro`'dan ![Rapor](ekran-goruntuleri/08-admin-rapor.png) |
-| Scalar (Bearer kutusuyla) ![Scalar](ekran-goruntuleri/09-scalar.png) | |
+| Scalar (Bearer kutusuyla) ![Scalar](ekran-goruntuleri/09-scalar.png) | MCP Inspector: `tools/list` ve `asi_takvimi` çağrısı ![MCP Inspector](ekran-goruntuleri/10-mcp-inspector.png) |
 
 ## REST API
 
@@ -295,6 +295,10 @@ MCP sunucusu `ModelContextProtocol.AspNetCore` paketiyle aynı uygulamanın içi
 Hayvan adı sadece çağıranın kendi hayvanları içinde aranıyor, büyük/küçük harfe bakmıyor ve Türkçe `İ/i` dönüşümünü doğru yapıyor. Aynı isimde iki hayvan varsa ikisini `hayvanId` ile listeleyip hangisi olduğunu soruyor.
 
 Bağlanmak için MCP Anahtarlarım sayfasından anahtar oluşturup, MCP istemcisinde adres olarak `http://localhost:5075/mcp` (Streamable HTTP) girmek ve `Authorization: Bearer vk_…` başlığını eklemek gerekiyor.
+
+Aşağıdaki görüntü MCP Inspector'dan (`npx @modelcontextprotocol/inspector`). Önce `tools/list` ile beş araç listelendi, sonra `asi_takvimi` aracı `hayvanAdi: Boncuk` ile çağrıldı. Sağdaki Tool Result kutusunda aracın döndürdüğü aşı takvimi, alttaki History panelinde `initialize → tools/list → tools/call` sırası görünüyor. Anahtar Custom Headers kutusunda maskeli duruyor ve görüntü alındıktan sonra iptal edildi.
+
+![MCP Inspector](ekran-goruntuleri/10-mcp-inspector.png)
 
 Aşağıdaki JSON-RPC örnekleri gerçek çağrılardan. Her istekte `Accept: application/json, text/event-stream` başlığı olmalı, yanıt SSE biçiminde (`event: message` / `data: …`) geliyor.
 
