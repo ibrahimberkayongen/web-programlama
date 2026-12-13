@@ -1,8 +1,9 @@
 @model List<KlinikCalismaSaati>
 @{ ViewData["Title"] = "Çalışma Saatleri"; }
 
-<h1 class="h3 mb-3">Klinik Çalışma Saatleri</h1>
-<table class="table align-middle">
+<h1 class="mb-3">Klinik Çalışma Saatleri</h1>
+<div class="vk-panel p-0"><div class="table-responsive">
+<table class="table vk-tablo align-middle">
     <thead>
         <tr>
             <th>Gün</th>
@@ -18,7 +19,7 @@
                 <td>
                     @if (s.KapaliMi)
                     {
-                        <span class="badge text-bg-secondary">Kapalı</span>
+                        <span class="vk-durum vk-durum-iptal">Kapalı</span>
                     }
                     else
                     {
@@ -32,4 +33,4 @@
         }
     </tbody>
 </table>
-<a asp-controller="Panel" asp-action="Index" class="btn btn-link px-0">← Admin paneli</a>
+</div></div>

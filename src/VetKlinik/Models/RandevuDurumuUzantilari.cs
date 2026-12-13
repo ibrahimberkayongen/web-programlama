@@ -12,12 +12,13 @@ public static class RandevuDurumuUzantilari
         _ => d.ToString()
     };
 
-    // Bootstrap rozet rengi.
+    // Durum rozeti sınıfları (site.css → .vk-durum-*).
     public static string RozetSinifi(this RandevuDurumu d) => d switch
     {
-        RandevuDurumu.Bekliyor => "text-bg-warning",
-        RandevuDurumu.Onaylandi => "text-bg-primary",
-        RandevuDurumu.Tamamlandi => "text-bg-success",
-        _ => "text-bg-secondary"
+        RandevuDurumu.Bekliyor => "vk-durum vk-durum-bekliyor",
+        RandevuDurumu.Onaylandi => "vk-durum vk-durum-onaylandi",
+        RandevuDurumu.Tamamlandi => "vk-durum vk-durum-tamamlandi",
+        RandevuDurumu.Reddedildi => "vk-durum vk-durum-reddedildi",
+        _ => "vk-durum vk-durum-iptal"
     };
 }

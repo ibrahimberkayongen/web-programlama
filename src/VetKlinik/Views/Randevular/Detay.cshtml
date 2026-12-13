@@ -1,14 +1,18 @@
-@model Randevu
+﻿@model Randevu
 @{ ViewData["Title"] = "Randevu Detayı"; }
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1 class="h3 mb-0">Randevu — @Model.Baslangic.ToString("dd.MM.yyyy HH:mm")</h1>
-            <span class="badge fs-6 @Model.Durum.RozetSinifi()">@Model.Durum.TurkceAd()</span>
+        <div class="vk-sayfa-baslik">
+            <div>
+                <h1>Randevu</h1>
+                <p class="vk-sayfa-baslik__metin rakam">@Model.Baslangic.ToString("d MMMM yyyy, dddd HH:mm")</p>
+            </div>
+            <span class="@Model.Durum.RozetSinifi()">@Model.Durum.TurkceAd()</span>
         </div>
 
-        <dl class="row">
+        <section class="vk-panel" aria-label="Randevu bilgileri">
+        <dl class="row mb-0">
             <dt class="col-sm-4">Evcil hayvan</dt>
             <dd class="col-sm-8"><a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan.Ad</a> (@Model.EvcilHayvan.Tur)</dd>
             <dt class="col-sm-4">Sahibi</dt>
@@ -18,30 +22,31 @@
             <dt class="col-sm-4">Veteriner</dt>
             <dd class="col-sm-8">@Model.Veteriner.Unvan @Model.Veteriner.Kullanici.AdSoyad</dd>
             <dt class="col-sm-4">Saat</dt>
-            <dd class="col-sm-8">@Model.Baslangic.ToString("HH:mm")–@Model.Bitis.ToString("HH:mm")</dd>
+            <dd class="col-sm-8 rakam">@Model.Baslangic.ToString("HH:mm") – @Model.Bitis.ToString("HH:mm")</dd>
             <dt class="col-sm-4">Ücret</dt>
-            <dd class="col-sm-8">@Model.Ucret.ToString("N2") ₺</dd>
+            <dd class="col-sm-8 rakam">@Model.Ucret.ToString("C")</dd>
             @if (Model.RedNedeni is not null)
             {
                 <dt class="col-sm-4">Red nedeni</dt>
                 <dd class="col-sm-8">@Model.RedNedeni</dd>
             }
         </dl>
+        </section>
 
         @if (Model.MuayeneNotu is { } muayene)
         {
-            <div class="card mb-3">
-                <div class="card-body">
-                    <h2 class="h5">Muayene notu</h2>
+            <section class="vk-panel">
+                <div>
+                    <h2>Muayene notu</h2>
                     <p class="mb-1"><strong>Teşhis:</strong> @muayene.Teshis</p>
                     @if (muayene.Tedavi is not null) { <p class="mb-1"><strong>Tedavi:</strong> @muayene.Tedavi</p> }
                     @if (muayene.Notlar is not null) { <p class="mb-1"><strong>Notlar:</strong> @muayene.Notlar</p> }
                     <p class="small text-muted mb-0">@muayene.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</p>
                 </div>
-            </div>
+            </section>
         }
 
-        <div class="d-flex flex-wrap gap-2 align-items-start">
+        <div class="d-flex flex-wrap gap-2 align-items-start mt-4">
             @if (ViewData["HekimIslemi"] is true)
             {
                 <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">

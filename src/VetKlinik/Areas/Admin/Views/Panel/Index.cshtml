@@ -1,10 +1,10 @@
 @model PanelOzeti
-@{ ViewData["Title"] = "Admin Paneli"; }
+@{ ViewData["Title"] = "Panel"; }
 
-<div class="vk-sayfa-basi">
+<div class="vk-sayfa-baslik">
     <div>
-        <h1>Admin paneli</h1>
-        <p>@DateTime.Now.ToString("d MMMM yyyy, dddd")</p>
+        <h1>Panel</h1>
+        <p class="vk-sayfa-baslik__metin">Kliniğin bugünkü durumu, @DateTime.Now.ToString("d MMMM yyyy, dddd").</p>
     </div>
 </div>
 
@@ -26,18 +26,19 @@
     }
 </dl>
 
-<div class="vk-bolum-basi mb-3">
-    <h2>Bugünün randevuları</h2>
+<section class="vk-panel @(Model.BugunkuRandevular.Count == 0 ? "" : "p-0")" aria-labelledby="bugunBaslik">
+<div class="vk-bolum-basi @(Model.BugunkuRandevular.Count == 0 ? "" : "px-4 pt-4")">
+    <h2 id="bugunBaslik">Bugünün randevuları</h2>
     <a asp-area="" asp-controller="Randevular" asp-action="Index">Tüm randevular</a>
 </div>
 @if (Model.BugunkuRandevular.Count == 0)
 {
-    <p class="text-muted mb-5">Bugün için randevu yok.</p>
+    <p class="text-muted mt-3 mb-0">Bugün için randevu yok.</p>
 }
 else
 {
-    <div class="table-responsive mb-5">
-        <table class="table align-middle">
+    <div class="table-responsive">
+        <table class="table vk-tablo align-middle">
             <thead>
                 <tr>
                     <th>Saat</th>
@@ -56,7 +57,7 @@ else
                         <td>@r.EvcilHayvan.Ad</td>
                         <td>@r.Hizmet.Ad</td>
                         <td>@r.Veteriner.Kullanici.AdSoyad</td>
-                        <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
+                        <td><span class="@r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
                         <td class="text-end">
                             <a asp-area="" asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">Detay</a>
                         </td>
@@ -66,14 +67,4 @@ else
         </table>
     </div>
 }
-
-<div class="vk-bolum-basi mb-0">
-    <h2>Yönetim</h2>
-</div>
-<ul class="vk-yonetim">
-    <li><a asp-controller="Raporlar" asp-action="Index">Raporlar</a><span>Tarih aralığına göre hizmet başına randevu sayısı ve ciro.</span></li>
-    <li><a asp-controller="Veterinerler" asp-action="Index">Veterinerler</a><span>Hekim hesapları, uzmanlıkları ve verdikleri hizmetler.</span></li>
-    <li><a asp-controller="Hizmetler" asp-action="Index">Hizmetler</a><span>Muayene, aşı gibi hizmetlerin süresi ve ücreti.</span></li>
-    <li><a asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık alanları</a><span>Veterinerlere atanan uzmanlıklar.</span></li>
-    <li><a asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a><span>Kliniğin haftalık açılış ve kapanış saatleri.</span></li>
-</ul>
+</section>

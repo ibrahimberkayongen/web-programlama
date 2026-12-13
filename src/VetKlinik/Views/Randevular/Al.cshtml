@@ -1,19 +1,26 @@
-@model VetKlinik.ViewModels.Randevular.RandevuAlViewModel
+﻿@model VetKlinik.ViewModels.Randevular.RandevuAlViewModel
 @{ ViewData["Title"] = "Randevu Al"; }
 
-<h1 class="h3 mb-4">Randevu Al</h1>
+<div class="vk-sayfa-baslik">
+    <div>
+        <h1>Randevu al</h1>
+        <p class="vk-sayfa-baslik__metin">Hayvanınızı, hizmeti ve günü seçin; o gün boş olan hekimler ve saatler listelenir.</p>
+    </div>
+</div>
 
 <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
 
 @if (Model.Hayvanlar.Count == 0)
 {
-    <p>Randevu almak için önce bir evcil hayvan kaydedin.
-        <a asp-controller="EvcilHayvanlar" asp-action="Olustur">Evcil hayvan ekle</a></p>
+    <div class="vk-panel vk-bos">
+        <p>Randevu almak için önce bir evcil hayvan kaydedin.</p>
+        <a asp-controller="EvcilHayvanlar" asp-action="Olustur" class="btn btn-primary">Hayvan ekle</a>
+    </div>
     return;
 }
 
 <form asp-action="Al" method="get" id="saatFormu" data-post-adresi="@Url.Action("Al")"
-      class="row g-3 align-items-end mb-4">
+      class="vk-panel row g-3 align-items-end mx-0 mb-4">
     <div class="col-md-3">
         <label for="hayvanId" class="form-label">Evcil hayvan</label>
         <select id="hayvanId" name="hayvanId" class="form-select" asp-items="Model.Hayvanlar" required>
@@ -32,14 +39,14 @@
                value="@Model.Tarih?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
     </div>
     <div class="col-md-2">
-        <button type="submit" class="btn btn-outline-primary w-100">Saatleri göster</button>
+        <button type="submit" class="btn btn-primary w-100">Saatleri göster</button>
     </div>
 </form>
 
 @* JS'in çizdiği saat formları bu token'ı kopyalar (sunucunun çizdiği formlara tag helper ekliyor). *@
 @Html.AntiForgeryToken()
 
-<div id="saatler">
+<div id="saatler" class="vk-saatler-alani" aria-live="polite">
 @if (Model.Saatler is not null)
 {
     if (Model.Saatler.All(h => h.Saatler.Count == 0))

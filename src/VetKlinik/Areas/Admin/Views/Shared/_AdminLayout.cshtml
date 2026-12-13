@@ -1,0 +1,75 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Ayarlar
+@{
+    var klinikAdi = Ayarlar["Klinik:Ad"] ?? "VetKlinik";
+    var kisaAd = klinikAdi.Split(' ', 2)[0];
+    var aktifController = ViewContext.RouteData.Values["controller"] as string ?? "";
+    string Aktif(string c) => string.Equals(aktifController, c, StringComparison.OrdinalIgnoreCase) ? "aktif" : "";
+    string? Aria(string c) => Aktif(c) == "" ? null : "page";
+    var menu = new (string Controller, string Baslik)[]
+    {
+        ("Panel", "Panel"),
+        ("Hizmetler", "Hizmetler"),
+        ("Uzmanliklar", "Uzmanlık alanları"),
+        ("Veterinerler", "Veterinerler"),
+        ("CalismaSaatleri", "Çalışma saatleri"),
+        ("Raporlar", "Raporlar")
+    };
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1C2E4A" />
+    <title>@ViewData["Title"] - Yönetim - @klinikAdi</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="vk-admin">
+        <nav class="vk-admin-menu" aria-label="Yönetim menüsü">
+            <a class="vk-marka" asp-area="" asp-controller="Home" asp-action="Index" title="@klinikAdi">
+                <span class="vk-rozet" aria-hidden="true"></span>
+                <span>@kisaAd</span>
+            </a>
+            <div class="vk-admin-etiket">Yönetim</div>
+            <ul>
+                @foreach (var (c, baslik) in menu)
+                {
+                    <li><a class="@Aktif(c)" aria-current="@Aria(c)" asp-area="Admin" asp-controller="@c" asp-action="Index">@baslik</a></li>
+                }
+                <li><a asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+            </ul>
+            <div class="vk-admin-alt">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Siteye dön</a>
+                <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
+                    <button type="submit">Çıkış</button>
+                </form>
+            </div>
+        </nav>
+
+        <main class="vk-admin-icerik">
+            @if (TempData["Bilgi"] is string bilgi)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @bilgi
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @hata
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -2,50 +2,79 @@
 @{
     var v = Model.Veteriner;
     ViewData["Title"] = $"{v.Unvan} {v.Kullanici.AdSoyad}";
+    var basHarfler = string.Concat(v.Kullanici.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+    var hizmetler = v.Hizmetler.Where(h => h.AktifMi).ToList();
 }
 
-<h1 class="h3 mb-1">@v.Unvan @v.Kullanici.AdSoyad</h1>
-<p class="mb-3">
-    @foreach (var u in v.Uzmanliklar)
+<div class="vk-sayfa-baslik">
+    <div class="vk-sayfa-baslik__kisi">
+        <span class="vk-avatar vk-avatar-buyuk" aria-hidden="true">@basHarfler</span>
+        <div>
+            <h1>@v.Unvan @v.Kullanici.AdSoyad</h1>
+            <p class="vk-sayfa-baslik__metin">@(v.Uzmanliklar.Count == 0 ? "Veteriner hekim" : string.Join(", ", v.Uzmanliklar.Select(u => u.Ad)))</p>
+        </div>
+    </div>
+    @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
     {
-        <span class="badge text-bg-light border me-1">@u.Ad</span>
+        <div class="vk-sayfa-baslik__eylem">
+            <a class="btn btn-randevu" asp-controller="Randevular" asp-action="Al">Randevu al</a>
+        </div>
     }
-</p>
+</div>
 
 <div class="row g-4">
     <div class="col-lg-7">
         @if (v.Biyografi is not null)
         {
-            <p style="white-space: pre-line">@v.Biyografi</p>
+            <section class="vk-panel" aria-labelledby="hakkindaBaslik">
+                <h2 id="hakkindaBaslik">Hakkında</h2>
+                <p class="mb-0" style="white-space: pre-line">@v.Biyografi</p>
+            </section>
         }
-        <h2 class="h5">Verdiği hizmetler</h2>
-        <ul>
-            @foreach (var h in v.Hizmetler.Where(h => h.AktifMi))
+        <section class="vk-panel" aria-labelledby="hizmetBaslik">
+            <h2 id="hizmetBaslik">Verdiği hizmetler</h2>
+            @if (hizmetler.Count == 0)
             {
-                <li>@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("C"))</li>
+                <p class="text-muted mb-0">Bu hekime henüz hizmet atanmadı.</p>
             }
-        </ul>
+            else
+            {
+                <ul class="vk-fiyat-listesi">
+                    @foreach (var h in hizmetler)
+                    {
+                        <li>
+                            <span class="vk-fiyat-ad">@h.Ad</span>
+                            <span class="vk-fiyat-nokta" aria-hidden="true"></span>
+                            <span class="vk-fiyat-sure">@h.SureDakika dk</span>
+                            <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
     </div>
     <div class="col-lg-5">
-        <h2 class="h5">Haftalık çalışma saatleri</h2>
-        @if (Model.Araliklar.Count == 0)
-        {
-            <p class="text-muted">Müsaitlik bilgisi girilmemiş.</p>
-        }
-        else
-        {
-            <table class="table table-sm">
-                <tbody>
-                    @foreach (var a in Model.Araliklar)
-                    {
-                        <tr>
-                            <td>@a.Gun.TurkceAd()</td>
-                            <td class="text-end">@($"{a.Baslangic:HH:mm} – {a.Bitis:HH:mm}")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        }
+        <section class="vk-panel" aria-labelledby="saatBaslik">
+            <h2 id="saatBaslik">Haftalık çalışma saatleri</h2>
+            @if (Model.Araliklar.Count == 0)
+            {
+                <p class="text-muted mb-0">Müsaitlik bilgisi girilmemiş.</p>
+            }
+            else
+            {
+                <table class="vk-saatler">
+                    <tbody>
+                        @foreach (var a in Model.Araliklar)
+                        {
+                            <tr>
+                                <td>@a.Gun.TurkceAd()</td>
+                                <td>@($"{a.Baslangic:HH:mm} – {a.Bitis:HH:mm}")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
     </div>
 </div>
-<a asp-action="Index" class="btn btn-link px-0">← Tüm veterinerler</a>
+<p class="mt-4 mb-0"><a asp-action="Index">Tüm hekimler</a></p>

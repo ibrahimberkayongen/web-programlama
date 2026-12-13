@@ -9,6 +9,8 @@ namespace VetKlinik.Controllers;
 public class HomeController(
     HizmetService hizmetler,
     VeterinerService veterinerler,
+    CalismaSaatiService calismaSaatleri,
+    TimeProvider zaman,
     IConfiguration ayarlar) : Controller
 {
     private const int OneCikanHizmetSayisi = 6;
@@ -18,6 +20,8 @@ public class HomeController(
     {
         var aktifHizmetler = await hizmetler.ListeleAsync(yalnizcaAktifler: true);
         var hekimler = await veterinerler.ListeleAsync();
+        var bugun = DateOnly.FromDateTime(zaman.GetLocalNow().DateTime);
+        var bugunkuSaat = await calismaSaatleri.BugunAsync(bugun);
 
         return View(new AnaSayfaViewModel
         {
@@ -27,7 +31,8 @@ public class HomeController(
             OneCikanHizmetler = aktifHizmetler.Take(OneCikanHizmetSayisi).ToList(),
             HizmetSayisi = aktifHizmetler.Count,
             Hekimler = hekimler.Take(OneCikanHekimSayisi).ToList(),
-            HekimSayisi = hekimler.Count
+            HekimSayisi = hekimler.Count,
+            Bugun = bugunkuSaat
         });
     }
 

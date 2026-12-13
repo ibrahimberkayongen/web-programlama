@@ -6,8 +6,8 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <h1 class="h3 mb-4">Evcil Hayvanı Düzenle</h1>
-        <form asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" enctype="multipart/form-data" novalidate>
+        <h1 class="mb-4">Evcil Hayvanı Düzenle</h1>
+        <form class="vk-panel" asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" enctype="multipart/form-data" novalidate>
             <partial name="_HayvanFormu" model="Model" />
             @if (fotografYolu is not null)
             {

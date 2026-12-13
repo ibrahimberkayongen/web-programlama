@@ -1,11 +1,14 @@
-@model List<Randevu>
+﻿@model List<Randevu>
 @{
     var baslik = User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım";
     ViewData["Title"] = baslik;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@baslik</h1>
+<div class="vk-sayfa-baslik">
+    <div>
+        <h1>@baslik</h1>
+        <p class="vk-sayfa-baslik__metin">@(User.IsInRole(Roller.Uye) ? "Aldığınız randevular ve durumları." : User.IsInRole(Roller.Veteriner) ? "Size alınan randevular; onaylayın, reddedin ya da muayene notuyla tamamlayın." : "Klinikteki tüm randevular.")</p>
+    </div>
     @if (User.IsInRole(Roller.Uye))
     {
         <a asp-action="Al" class="btn btn-randevu">Randevu al</a>
@@ -13,7 +16,8 @@
 </div>
 
 <form method="get" class="mb-3" style="max-width: 16rem">
-    <select name="durum" class="form-select" onchange="this.form.submit()">
+    <label for="durum" class="visually-hidden">Duruma göre süz</label>
+    <select id="durum" name="durum" class="form-select" onchange="this.form.submit()">
         <option value="">Tüm durumlar</option>
         @foreach (var d in Enum.GetValues<RandevuDurumu>())
         {
@@ -24,7 +28,7 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Görüntülenecek randevu yok.</p>
+    <p class="vk-panel vk-bos">Görüntülenecek randevu yok.</p>
 }
 else
 {
@@ -51,7 +55,7 @@ else
                         <td>@r.Hizmet.Ad</td>
                         <td>@r.Veteriner.Unvan @r.Veteriner.Kullanici.AdSoyad</td>
                         <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
-                        <td><span class="badge @r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
+                        <td><span class="@r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
                     </tr>
                 }
             </tbody>

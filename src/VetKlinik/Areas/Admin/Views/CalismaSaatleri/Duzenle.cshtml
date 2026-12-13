@@ -1,10 +1,10 @@
 @model CalismaSaatiGirdisi
 @{ ViewData["Title"] = $"{ViewData["Gun"]} Çalışma Saatleri"; }
 
-<div class="row justify-content-center">
+<div class="row">
     <div class="col-lg-6">
-        <h1 class="h3 mb-4">@ViewData["Gun"] Çalışma Saatleri</h1>
-        <form asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" novalidate>
+        <h1 class="mb-4">@ViewData["Gun"] Çalışma Saatleri</h1>
+        <form class="vk-panel" asp-action="Duzenle" asp-route-id="@ViewData["Id"]" method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <div class="row">
                 <div class="col-sm-6 mb-3">

@@ -3,8 +3,8 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-6">
-        <h1 class="h3 mb-4">Aşı Ekle — @ViewData["HayvanAdi"]</h1>
-        <form asp-action="Ekle" asp-route-hayvanId="@ViewData["HayvanId"]" method="post" novalidate>
+        <h1 class="mb-4">Aşı Ekle — @ViewData["HayvanAdi"]</h1>
+        <form class="vk-panel" asp-action="Ekle" asp-route-hayvanId="@ViewData["HayvanId"]" method="post" novalidate>
             <partial name="_AsiFormu" model="Model" />
             <button type="submit" class="btn btn-primary">Kaydet</button>
             <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@ViewData["HayvanId"]" class="btn btn-link">Vazgeç</a>

@@ -3,24 +3,34 @@
     ViewData["Title"] = "Ana Sayfa";
     var telefonBaglantisi = "tel:" + new string(Model.Telefon.Where(c => char.IsDigit(c) || c == '+').ToArray());
     var girisYapti = User.Identity?.IsAuthenticated == true;
+    // "Öngen Veteriner Kliniği" → büyük satır "Öngen", alt satır "Veteriner Kliniği".
+    var adParcalari = Model.Ad.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+    var buyukAd = adParcalari.ElementAtOrDefault(0) ?? Model.Ad;
+    var altAd = adParcalari.ElementAtOrDefault(1);
     static string BasHarfler(string adSoyad) =>
         string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
 }
 
-<section class="vk-tabela" aria-labelledby="klinikAdi">
+<section class="vk-acilis" aria-labelledby="klinikAdi">
     <div>
-        <h1 id="klinikAdi" class="vk-tabela-ad">@Model.Ad</h1>
-        <p class="vk-tabela-yazi">
-            Muayene, aşı ve tedavi randevunuzu çevrim içi alın; hekiminizi ve saatinizi siz seçin.
+        <h1 id="klinikAdi" class="vk-acilis-ad">
+            <span class="vk-acilis-buyuk">@buyukAd</span>
+            @if (altAd is not null)
+            {
+                <span class="vk-acilis-alt">@altAd</span>
+            }
+        </h1>
+        <p class="vk-acilis-yazi">
+            Serdivan'da kedi ve köpekleriniz için muayene, aşı ve tedavi. Hekiminizi ve saatinizi siz seçin.
         </p>
 
         @if (!girisYapti)
         {
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-3">
                 <a asp-controller="Hesap" asp-action="Giris"
                    asp-route-returnUrl="@Url.Action("Al", "Randevular")"
                    class="btn btn-randevu btn-lg">Randevu al</a>
-                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-outline-primary btn-lg">Kayıt ol</a>
+                <a asp-controller="Veterinerler" asp-action="Index">Hekimlerimizi tanıyın</a>
             </div>
             <p class="small text-muted mt-2 mb-0">Randevu almak için üye girişi gerekir.</p>
         }
@@ -50,13 +60,23 @@
         }
     </div>
 
-    <dl class="vk-tabela-iletisim mb-0">
+    <dl class="vk-kunye-blok">
+        <dt>Bugün</dt>
+        <dd>
+            @if (Model.Bugun is null || Model.Bugun.KapaliMi)
+            {
+                <span class="vk-bugun vk-bugun-kapali">Bugün kapalıyız</span>
+            }
+            else
+            {
+                <span class="vk-bugun rakam">@($"{Model.Bugun.Acilis:HH:mm} – {Model.Bugun.Kapanis:HH:mm}") açığız</span>
+            }
+            <br /><a asp-controller="Klinik" asp-action="Index" class="small">Haftalık saatler</a>
+        </dd>
         <dt>Telefon</dt>
-        <dd><a class="vk-telefon" href="@telefonBaglantisi">@Model.Telefon</a></dd>
+        <dd><a class="vk-tel rakam" href="@telefonBaglantisi">@Model.Telefon</a></dd>
         <dt>Adres</dt>
-        <dd>@Model.Adres</dd>
-        <dt>Çalışma saatleri</dt>
-        <dd class="mb-0"><a asp-controller="Klinik" asp-action="Index">Haftalık saatleri gör</a></dd>
+        <dd class="mb-0">@Model.Adres</dd>
     </dl>
 </section>
 
@@ -72,7 +92,7 @@
 
         @if (Model.OneCikanHizmetler.Count == 0)
         {
-            <p class="text-muted mt-3">Şu an listelenecek hizmet yok.</p>
+            <p class="vk-bos">Şu an listelenecek hizmet yok.</p>
         }
         <ul class="vk-fiyat-listesi">
             @foreach (var h in Model.OneCikanHizmetler)
@@ -93,19 +113,19 @@
 
     <section class="col-lg-5" aria-labelledby="hekimlerBaslik">
         <div class="vk-bolum-basi">
-            <h2 id="hekimlerBaslik">Hekimler</h2>
+            <h2 id="hekimlerBaslik">Hekimlerimiz</h2>
             <a asp-controller="Veterinerler" asp-action="Index">Tüm hekimler (@Model.HekimSayisi)</a>
         </div>
 
         @if (Model.Hekimler.Count == 0)
         {
-            <p class="text-muted mt-3">Şu an listelenecek hekim yok.</p>
+            <p class="vk-bos">Şu an listelenecek hekim yok.</p>
         }
         <ul class="vk-hekimler">
             @foreach (var v in Model.Hekimler)
             {
                 <li class="vk-hekim">
-                    <span class="vk-bas-harf" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
+                    <span class="vk-avatar" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
                     <div>
                         <a class="vk-hekim-ad" asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@v.Id">@v.Unvan @v.Kullanici.AdSoyad</a>
                         <div class="vk-hekim-uzmanlik">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</div>

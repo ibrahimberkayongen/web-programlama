@@ -18,6 +18,10 @@ public class CalismaSaatiService(AppDbContext db)
     public Task<KlinikCalismaSaati?> GetirAsync(int id) =>
         db.KlinikCalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id);
 
+    // Ana sayfadaki "Bugün" satırı için; tarih çağırandan gelir (TimeProvider controller'da).
+    public Task<KlinikCalismaSaati?> BugunAsync(DateOnly bugun) =>
+        db.KlinikCalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(s => s.Gun == bugun.DayOfWeek);
+
     public async Task<Sonuc> GuncelleAsync(KullaniciBaglami baglam, int id, CalismaSaatiGirdisi girdi)
     {
         if (!baglam.AdminMi)

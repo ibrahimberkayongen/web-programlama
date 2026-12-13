@@ -11,4 +11,5 @@ public class AnaSayfaViewModel
     public int HizmetSayisi { get; init; }
     public List<Veteriner> Hekimler { get; init; } = [];
     public int HekimSayisi { get; init; }
+    public KlinikCalismaSaati? Bugun { get; init; }
 }

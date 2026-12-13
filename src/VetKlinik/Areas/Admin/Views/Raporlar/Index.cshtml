@@ -1,11 +1,13 @@
 @{ ViewData["Title"] = "Hizmet ve Ciro Raporu"; }
 
-<h1 class="h3 mb-1">Hizmet ve Ciro Raporu</h1>
-<p class="text-muted mb-4">
-    Sayıma onaylanan ve tamamlanan randevular girer; ciro yalnızca tamamlanan randevuların ücret toplamıdır.
-</p>
+<div class="vk-sayfa-baslik">
+    <div>
+        <h1>Hizmet ve ciro raporu</h1>
+        <p class="vk-sayfa-baslik__metin">Sayıma onaylanan ve tamamlanan randevular girer; ciro yalnızca tamamlanan randevuların ücret toplamıdır.</p>
+    </div>
+</div>
 
-<form id="raporFormu" class="row g-2 align-items-end mb-4">
+<form id="raporFormu" class="vk-panel row g-2 align-items-end mx-0 mb-4">
     <div class="col-sm-4 col-md-3">
         <label for="baslangic" class="form-label">Başlangıç</label>
         <input type="date" id="baslangic" name="baslangic" class="form-control" />

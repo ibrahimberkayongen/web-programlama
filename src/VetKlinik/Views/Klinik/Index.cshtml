@@ -1,66 +1,75 @@
 @model VetKlinik.ViewModels.Klinik.KlinikViewModel
-@{ ViewData["Title"] = "Klinik"; }
+@{
+    ViewData["Title"] = "Klinik";
+    var bugun = DateTime.Today.DayOfWeek;
+}
 
-<div class="vk-sayfa-basi">
+<div class="vk-sayfa-baslik">
     <div>
         <h1>@Model.Ad</h1>
-        <p>@Model.Adres. Telefon: <span class="rakam">@Model.Telefon</span></p>
+        <p class="vk-sayfa-baslik__metin">@Model.Adres, telefon <span class="rakam">@Model.Telefon</span>. Çalışma saatlerimiz, hizmetlerimiz ve ücretlerimiz.</p>
     </div>
+    @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
+    {
+        <div class="vk-sayfa-baslik__eylem">
+            <a class="btn btn-randevu" asp-controller="Randevular" asp-action="Al">Randevu al</a>
+        </div>
+    }
 </div>
 
-<div class="row g-5">
-    <section class="col-lg-8" aria-labelledby="hizmetlerBaslik">
-        <div class="vk-bolum-basi">
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="vk-panel" aria-labelledby="hizmetlerBaslik">
             <h2 id="hizmetlerBaslik">Hizmetler ve ücretler</h2>
-        </div>
-        @if (Model.Hizmetler.Count == 0)
-        {
-            <p class="text-muted mt-3">Henüz hizmet tanımlanmadı.</p>
-        }
-        else
-        {
-            <ul class="vk-fiyat-listesi mb-5">
-                @foreach (var h in Model.Hizmetler)
-                {
-                    <li>
-                        <span class="vk-fiyat-ad">@h.Ad</span>
-                        <span class="vk-fiyat-nokta" aria-hidden="true"></span>
-                        <span class="vk-fiyat-sure">@h.SureDakika dk</span>
-                        <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
-                        @if (h.Aciklama is not null)
-                        {
-                            <span class="vk-fiyat-aciklama">@h.Aciklama</span>
-                        }
-                    </li>
-                }
-            </ul>
-        }
-
-        <div class="vk-bolum-basi mb-3">
-            <h2>Uzmanlık alanları</h2>
-        </div>
-        <div class="vk-uzmanliklar">
-            @foreach (var u in Model.Uzmanliklar)
+            @if (Model.Hizmetler.Count == 0)
             {
-                <span class="vk-etiket">@u.Ad</span>
+                <p class="vk-bos">Henüz hizmet tanımlanmadı.</p>
             }
-        </div>
-    </section>
+            else
+            {
+                <ul class="vk-fiyat-listesi">
+                    @foreach (var h in Model.Hizmetler)
+                    {
+                        <li>
+                            <span class="vk-fiyat-ad">@h.Ad</span>
+                            <span class="vk-fiyat-nokta" aria-hidden="true"></span>
+                            <span class="vk-fiyat-sure">@h.SureDakika dk</span>
+                            <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
+                            @if (h.Aciklama is not null)
+                            {
+                                <span class="vk-fiyat-aciklama">@h.Aciklama</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
 
-    <section class="col-lg-4" aria-labelledby="saatlerBaslik">
-        <div class="vk-bolum-basi">
-            <h2 id="saatlerBaslik">Çalışma saatleri</h2>
-        </div>
-        <table class="vk-saatler">
-            <tbody>
-                @foreach (var s in Model.CalismaSaatleri)
+        <section class="vk-panel" aria-labelledby="uzmanlikBaslik">
+            <h2 id="uzmanlikBaslik">Uzmanlık alanları</h2>
+            <div class="vk-uzmanliklar">
+                @foreach (var u in Model.Uzmanliklar)
                 {
-                    <tr class="@(s.KapaliMi ? "kapali" : "")">
-                        <td>@s.Gun.TurkceAd()</td>
-                        <td>@(s.KapaliMi ? "Kapalı" : $"{s.Acilis:HH:mm} – {s.Kapanis:HH:mm}")</td>
-                    </tr>
+                    <a class="vk-etiket text-decoration-none" asp-controller="Veterinerler" asp-action="Index" asp-route-uzmanlikId="@u.Id">@u.Ad</a>
                 }
-            </tbody>
-        </table>
-    </section>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="vk-panel" aria-labelledby="saatlerBaslik">
+            <h2 id="saatlerBaslik">Çalışma saatleri</h2>
+            <table class="vk-saatler">
+                <tbody>
+                    @foreach (var s in Model.CalismaSaatleri)
+                    {
+                        <tr class="@(s.KapaliMi ? "kapali" : "") @(s.Gun == bugun ? "bugun" : "")">
+                            <td>@s.Gun.TurkceAd()</td>
+                            <td>@(s.KapaliMi ? "Kapalı" : $"{s.Acilis:HH:mm} – {s.Kapanis:HH:mm}")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </div>
 </div>

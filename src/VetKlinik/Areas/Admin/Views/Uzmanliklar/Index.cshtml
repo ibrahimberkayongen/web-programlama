@@ -1,18 +1,19 @@
 @model List<UzmanlikAlani>
 @{ ViewData["Title"] = "Uzmanlık Alanları"; }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Uzmanlık Alanları</h1>
+<div class="vk-sayfa-baslik">
+    <h1 class="mb-0">Uzmanlık Alanları</h1>
     <a asp-action="Olustur" class="btn btn-primary">Yeni uzmanlık</a>
 </div>
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Henüz uzmanlık alanı eklenmedi.</p>
+    <p class="vk-panel vk-bos">Henüz uzmanlık alanı eklenmedi.</p>
 }
 else
 {
-    <table class="table table-hover align-middle">
+    <div class="vk-panel p-0"><div class="table-responsive">
+    <table class="table vk-tablo align-middle">
         <thead>
             <tr>
                 <th>Ad</th>
@@ -32,5 +33,5 @@ else
             }
         </tbody>
     </table>
+    </div></div>
 }
-<a asp-controller="Panel" asp-action="Index" class="btn btn-link px-0">← Admin paneli</a>

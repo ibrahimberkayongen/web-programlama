@@ -1,4 +1,4 @@
-# Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# Öngen Veteriner Kliniği — Randevu ve Hasta Takip Sistemi
 
 - **Öğrenci No:** b231210040
 - **Ad Soyad:** İbrahim Berkay Öngen
@@ -7,7 +7,7 @@
 
 ## Proje hakkında
 
-Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veteriner kliniği uygulaması. Kısaca neler var:
+Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veteriner kliniği uygulaması. Klinik hayali: Serdivan'da "Öngen Veteriner Kliniği" (ad `appsettings.json` içindeki `Klinik:Ad` ayarından geliyor). Kısaca neler var:
 
 - Klinik tarafı: hizmetler (süre ve ücretiyle), uzmanlık alanları, haftalık çalışma saatleri, veterinerler ve her veterinerin hangi gün hangi saatlerde müsait olduğu.
 - Üyeler evcil hayvanlarını kaydedebiliyor (fotoğraf da yüklenebiliyor), aşı geçmişini ve yaklaşan dozları görebiliyor.
@@ -23,7 +23,8 @@ Birkaç tasarım kararı:
 - Controller'lar `AppDbContext`'e doğrudan erişmiyor, iş kuralları `Services/` altındaki servislerde. MVC, REST API ve MCP aynı servisleri çağırdığı için kurallar tek yerde duruyor.
 - Servis metotları ilk parametre olarak `KullaniciBaglami` (kullanıcı id, Admin mi, Veteriner mi) alıyor ve `Sonuc`/`Sonuc<T>` döndürüyor. API tarafında bu sonuç ProblemDetails'e çevriliyor: Bulunamadı → 404, Geçersiz → 400, Çakışma → 409, Yetkisiz → 403.
 - Admin ekranları `Areas/Admin` altında, `[Authorize(Roles = "Admin")]` ile korunuyor.
-- Arayüzde Bootstrap'ın hazır görünümünü kullanmak istemedim. `wwwroot/css/site.css` içinde Bootstrap değişkenlerini kendi renklerimle (koyu yeşil, açık gri zemin, randevu butonu için sarı) ezdim, başlıklarda Windows'ta hazır gelen Bahnschrift fontunu kullandım. Hizmetler kart yerine fiyat listesi gibi, hekimler de satır satır listeleniyor.
+- Arayüzde Bootstrap'ın hazır görünümünü kullanmak istemedim. `wwwroot/css/site.css` içinde Bootstrap değişkenlerini kendi renklerimle (lacivert, açık gri-mavi zemin, randevu butonu için safran sarısı) ezdim; başlıklarda Windows'ta hazır gelen Sitka serif yazı tipini, metinde Segoe UI'ı kullandım. Ana sayfa büyük, tipografik bir klinik adıyla açılıyor ve yanında bugünün çalışma saatini gösteriyor. Sayfalar aynı kalıbı paylaşıyor (başlık, panel, tablo, durum rozeti); hizmetler kart yerine fiyat listesi gibi, hekimler de satır satır listeleniyor.
+- Admin ekranlarının kendi düzeni (`Areas/Admin/Views/Shared/_AdminLayout.cshtml`) var: sol tarafta sabit bir yönetim menüsü, mobilde üste geçen yatay menü.
 
 ## Kurulum ve çalıştırma
 
@@ -394,7 +395,7 @@ Admin panelindeki "Bu ayın cirosu" da aynı metodu ayın ilk ve son günüyle �
 dotnet test --disable-build-servers
 ```
 
-xUnit ile 62 test yazdım. Testler gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
+xUnit ile 64 test yazdım. Testler gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
 
 Test ettiğim konular:
 
@@ -404,6 +405,7 @@ Test ettiğim konular:
 - Sahiplik filtreleri, role göre listeleme ve silme kısıtları.
 - MCP anahtarı: oluşturma, hash'leme, 5 anahtar sınırı, iptal.
 - Hizmet-ciro raporu ve panel özeti.
+- Ana sayfadaki "bugün" bilgisi için günün çalışma saatinin (açık/kapalı gün) okunması.
 
 ## Proje yapısı
 
