@@ -11,20 +11,25 @@ Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veter
 
 - Klinik tarafı: hizmetler (süre ve ücretiyle), uzmanlık alanları, haftalık çalışma saatleri, veterinerler ve her veterinerin hangi gün hangi saatlerde müsait olduğu.
 - Üyeler evcil hayvanlarını kaydedebiliyor (fotoğraf da yüklenebiliyor), aşı geçmişini ve yaklaşan dozları görebiliyor.
-- Randevu: hizmet ve gün seçiliyor, o gün boş olan hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor. Randevu önce *Bekliyor* durumunda açılıyor, hekim onaylıyor ya da reddediyor, muayeneden sonra notla tamamlıyor. Üye de isterse iptal edebiliyor. Çakışma, klinik saatleri ve hekim müsaitliği kontrolleri servis katmanında.
-- Admin paneli: özet sayılar, bugünün randevuları ve hizmet başına randevu/ciro raporu (`GroupBy`, jQuery ile `/api/raporlar/hizmet-ciro`).
+- Randevu: hizmet ve gün seçiliyor, o gün boş olan hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor. Saat seçilince altta hayvan, hizmet, hekim, saat ve ücret özeti çıkıyor, randevu "Randevuyu onayla" ile gönderiliyor. Randevu önce *Bekliyor* durumunda açılıyor, hekim onaylıyor ya da reddediyor, muayeneden sonra notla tamamlıyor. Üye de isterse iptal edebiliyor. Çakışma, klinik saatleri ve hekim müsaitliği kontrolleri servis katmanında.
+- Admin paneli: ilgili sayfaya götüren özet kartları, bugünün randevuları, hızlı işlemler ve hizmet başına randevu/ciro raporu (`GroupBy`, jQuery ile `/api/raporlar/hizmet-ciro`; hızlı dönem düğmeleri, özet kutuları ve çubuk grafik).
 - REST API (DTO'lar, ProblemDetails hataları, OpenAPI + Scalar).
 - MCP sunucusu: hayvanlarım, aşı takvimi, uygun saatler, randevu oluşturma ve iptal işlemlerini bir yapay zekâ asistanı `/mcp` üzerinden araç olarak çağırabiliyor. Giriş kullanıcıya özel MCP anahtarıyla (Bearer) yapılıyor.
 
-Kullandıklarım: .NET 10 (SDK 10.0.401), ASP.NET Core MVC, EF Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery, xUnit.
+Kullandıklarım: .NET 10 (SDK 10.0.401), ASP.NET Core MVC, EF Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery, xUnit. Yazı tipi Plus Jakarta Sans (Google Fonts).
 
 Birkaç tasarım kararı:
 
 - Controller'lar `AppDbContext`'e doğrudan erişmiyor, iş kuralları `Services/` altındaki servislerde. MVC, REST API ve MCP aynı servisleri çağırdığı için kurallar tek yerde duruyor.
 - Servis metotları ilk parametre olarak `KullaniciBaglami` (kullanıcı id, Admin mi, Veteriner mi) alıyor ve `Sonuc`/`Sonuc<T>` döndürüyor. API tarafında bu sonuç ProblemDetails'e çevriliyor: Bulunamadı → 404, Geçersiz → 400, Çakışma → 409, Yetkisiz → 403.
 - Admin ekranları `Areas/Admin` altında, `[Authorize(Roles = "Admin")]` ile korunuyor.
-- Arayüzde Bootstrap'ın hazır görünümünü kullanmak istemedim. `wwwroot/css/site.css` içinde Bootstrap değişkenlerini kendi renklerimle (adaçayı yeşili, kırık beyaz zemin, randevu butonu için terakota) ezdim; yazı tipi Google Fonts'tan Plus Jakarta Sans (internet yoksa Segoe UI'a düşüyor). Tüm ikonlar tek bir SVG dosyasından (`wwwroot/img/ikonlar.svg`) geliyor; görünümlerde `@Ikon.Svg("takvim")` diye çağırıyorum. Ana sayfa bir tanıtım başlığı, çalışma saati/telefon/adres kartı, hizmet kartları ve hekim kartlarıyla açılıyor. Randevu alırken saatler sabah ve öğleden sonra diye ayrılıyor; saat seçilince altta bir özet çıkıyor ve randevu ancak "Randevuyu onayla" ile gönderiliyor (JavaScript kapalıysa saat düğmesi formu doğrudan gönderiyor).
-- Admin ekranlarının kendi düzeni (`Areas/Admin/Views/Shared/_AdminLayout.cshtml`) var: sol tarafta sabit bir yönetim menüsü, mobilde üste geçen yatay menü.
+- Arayüzde Bootstrap'ın hazır görünümünü kullanmak istemedim. `wwwroot/css/site.css` içinde Bootstrap değişkenlerini kendi renklerimle ezdim: ana renk adaçayı yeşili, zemin kırık beyaz, terakota sadece ana eylem düğmelerinde ("Randevu al", "Randevuyu onayla"). Terakotanın tonunu beyaz yazıyla okunabilir kontrastta (4.5:1 üstü) seçtim. Paneller hafif gölgeli, köşeler 12px (düğme ve kutularda 8px); fiyat, saat ve tarihlerde rakamlar hizalı dursun diye `tabular-nums` kullanıyorum. Yazı tipi Google Fonts'tan Plus Jakarta Sans, internet yoksa Segoe UI'a düşüyor.
+- Emoji ya da ikon fontu yok: tüm ikonlar tek bir SVG dosyasında (`wwwroot/img/ikonlar.svg`) `<symbol>` olarak duruyor. Görünümlerde `@Ikon.Svg("takvim")` diye çağırıyorum (`Gorunum/Ikon.cs`), JavaScript de aynı `<svg><use>` işaretlemesini üretiyor. Logo da bu dosyadaki pati ikonu.
+- Tekrar eden parçalar partial view: hizmet kartı (`_HizmetKarti`: süre rozeti, fiyat, "Randevu al" kısayolu) ana sayfada, Klinik sayfasında ve hekim detayında; hekim kartı (`_HekimKarti`: baş harfli avatar, uzmanlık etiketleri) ana sayfada ve Veterinerler listesinde kullanılıyor. Ücretler her yerde aynı biçimde (`₺350,00`) yazılıyor.
+- Ana sayfa bir tanıtım başlığı, illüstrasyon üstünde çalışma saati/telefon/adres kartı, hizmet kartları ve hekim kartlarıyla açılıyor. Üst menüde giriş yapan kullanıcı için bir profil menüsü var (Profilim, MCP Anahtarlarım, Admin Paneli, Çıkış); altta üç sütunlu bir footer.
+- Randevu alırken saatler sabah ve öğleden sonra diye ayrılıyor; saat düğmesi önce saati seçiyor, randevu ancak alttaki özet çubuğunda "Randevuyu onayla" ile gönderiliyor. JavaScript kapalıysa her saat düğmesi kendi formunu doğrudan gönderiyor, yani sayfa JS olmadan da çalışıyor.
+- Randevu listesinde her satırda "Detay" düğmesi var. Veteriner kendi randevularını gördüğü için ona "Veteriner" sütunu gösterilmiyor; onay bekleyen satırlar vurgulanıyor ve "İncele / işlem yap" düğmesi çıkıyor. Evcil hayvan detayında fotoğraf yoksa türe göre (kedi/köpek/diğer) ikon ve doğum tarihinden hesaplanan yaş gösteriliyor.
+- Admin ekranlarının kendi düzeni (`Areas/Admin/Views/Shared/_AdminLayout.cshtml`) var: sol tarafta ikonlu, sabit bir yönetim menüsü (aktif sayfa vurgulu), mobilde üste geçen yatay menü.
 
 ## Kurulum ve çalıştırma
 
@@ -204,9 +209,9 @@ Ana sayfa (ziyaretçi olarak; giriş yapınca rolüne göre farklı butonlar ç�
 | | |
 |---|---|
 | Klinik bilgileri ![Klinik](ekran-goruntuleri/01-klinik.png) | Veterinerler, uzmanlık ve hizmete göre filtreli ![Veterinerler](ekran-goruntuleri/02-veterinerler.png) |
-| Evcil hayvan detayı ve aşılar (üye) ![Evcil hayvan](ekran-goruntuleri/03-evcil-hayvan-detay.png) | Randevu al: hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor ![Randevu al](ekran-goruntuleri/04-randevu-al.png) |
-| Randevularım (üye) ![Randevularım](ekran-goruntuleri/05-randevularim.png) | Hekimin randevuları ![Hekim](ekran-goruntuleri/06-hekim-randevulari.png) |
-| Admin paneli ![Admin paneli](ekran-goruntuleri/07-admin-panel.png) | Hizmet ve ciro raporu, jQuery ile `/api/raporlar/hizmet-ciro`'dan ![Rapor](ekran-goruntuleri/08-admin-rapor.png) |
+| Evcil hayvan detayı ve aşılar (üye) ![Evcil hayvan](ekran-goruntuleri/03-evcil-hayvan-detay.png) | Randevu al: saatler jQuery ile `/api/uygun-saatler`'den geliyor, seçilen saatin özeti altta ![Randevu al](ekran-goruntuleri/04-randevu-al.png) |
+| Randevularım (üye) ![Randevularım](ekran-goruntuleri/05-randevularim.png) | Hekimin randevuları: bekleyenler vurgulu, "İncele / işlem yap" düğmesiyle ![Hekim](ekran-goruntuleri/06-hekim-randevulari.png) |
+| Admin paneli: tıklanabilir özet kartları ve hızlı işlemler ![Admin paneli](ekran-goruntuleri/07-admin-panel.png) | Hizmet ve ciro raporu, jQuery ile `/api/raporlar/hizmet-ciro`'dan; hızlı dönem, özet kutuları, çubuk grafik ![Rapor](ekran-goruntuleri/08-admin-rapor.png) |
 | Scalar (Bearer kutusuyla) ![Scalar](ekran-goruntuleri/09-scalar.png) | MCP Inspector: `tools/list` ve `asi_takvimi` çağrısı ![MCP Inspector](ekran-goruntuleri/10-mcp-inspector.png) |
 
 ## REST API
@@ -395,7 +400,7 @@ Admin panelindeki "Bu ayın cirosu" da aynı metodu ayın ilk ve son günüyle �
 dotnet test --disable-build-servers
 ```
 
-xUnit ile 64 test yazdım. Testler gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
+xUnit ile 74 test yazdım. Veritabanı testleri gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
 
 Test ettiğim konular:
 
@@ -406,6 +411,7 @@ Test ettiğim konular:
 - MCP anahtarı: oluşturma, hash'leme, 5 anahtar sınırı, iptal.
 - Hizmet-ciro raporu ve panel özeti.
 - Ana sayfadaki "bugün" bilgisi için günün çalışma saatinin (açık/kapalı gün) okunması.
+- Evcil hayvan sayfasındaki yaş metni ("3 yaşında", "8 aylık") ve türe göre ikon seçimi (veritabanı gerektirmiyor).
 
 ## Proje yapısı
 
@@ -417,12 +423,14 @@ src/VetKlinik/
   Controllers/Api/    REST API controller'ları, Sonuc → ProblemDetails
   Data/               AppDbContext, migration'lar, SeedData, DemoVerisi
   Dtos/               API çıktıları
+  Gorunum/            Görünüm yardımcıları: Ikon.Svg, yaş metni ve tür ikonu
   Mcp/                MCP araçları
   Models/             Entity sınıfları
   Services/           İş kuralları (hepsinin ortak kullandığı servisler)
-  ViewModels/, Views/ MVC görünümleri
+  ViewModels/, Views/ MVC görünümleri (ortak kartlar Views/Shared/_HizmetKarti, _HekimKarti)
   wwwroot/css/        site.css (tema)
-  wwwroot/js/         randevu-al.js, hizmet-ciro.js (jQuery), Türkçe doğrulama düzeltmesi
+  wwwroot/img/        ikonlar.svg (sitenin tek ikon dosyası)
+  wwwroot/js/         randevu-al.js (saatler + onay çubuğu), hizmet-ciro.js (rapor + grafik), Türkçe doğrulama düzeltmesi
 tests/VetKlinik.Tests/  xUnit testleri
 ekran-goruntuleri/      README'deki görseller
 ```
