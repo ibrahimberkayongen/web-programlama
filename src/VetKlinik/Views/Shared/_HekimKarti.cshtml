@@ -1,0 +1,27 @@
+@model Veteriner
+@*
+    Hekim kartı: avatar (baş harfler), unvan + ad, uzmanlık etiketleri, "Profili incele" bağlantısı.
+    Kartın tamamı tıklanır (.vk-hekim-ad::after tüm kartı kaplar). Ana sayfa ve Veterinerler listesi kullanır.
+*@
+@{
+    var basHarfler = string.Concat(Model.Kullanici.AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+}
+<li class="vk-hekim-kart">
+    <div class="vk-hekim-kart-bas">
+        <span class="vk-avatar" aria-hidden="true">@basHarfler</span>
+        <div>
+            <span class="vk-hekim-unvan">@Model.Unvan</span>
+            <a class="vk-hekim-ad" asp-area="" asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@Model.Id">@Model.Kullanici.AdSoyad</a>
+        </div>
+    </div>
+    @if (Model.Uzmanliklar.Count > 0)
+    {
+        <div class="vk-uzmanliklar">
+            @foreach (var u in Model.Uzmanliklar)
+            {
+                <span class="vk-etiket">@u.Ad</span>
+            }
+        </div>
+    }
+    <span class="vk-hekim-git" aria-hidden="true">Profili incele @Ikon.Svg("ok-sag")</span>
+</li>

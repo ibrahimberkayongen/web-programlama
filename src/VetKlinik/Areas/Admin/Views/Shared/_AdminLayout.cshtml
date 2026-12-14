@@ -5,14 +5,15 @@
     var aktifController = ViewContext.RouteData.Values["controller"] as string ?? "";
     string Aktif(string c) => string.Equals(aktifController, c, StringComparison.OrdinalIgnoreCase) ? "aktif" : "";
     string? Aria(string c) => Aktif(c) == "" ? null : "page";
-    var menu = new (string Controller, string Baslik)[]
+    // Menü: (controller, başlık, ikon adı — wwwroot/img/ikonlar.svg)
+    var menu = new (string Controller, string Baslik, string Ikon)[]
     {
-        ("Panel", "Panel"),
-        ("Hizmetler", "Hizmetler"),
-        ("Uzmanliklar", "Uzmanlık alanları"),
-        ("Veterinerler", "Veterinerler"),
-        ("CalismaSaatleri", "Çalışma saatleri"),
-        ("Raporlar", "Raporlar")
+        ("Panel", "Panel", "panel"),
+        ("Hizmetler", "Hizmetler", "liste"),
+        ("Uzmanliklar", "Uzmanlık alanları", "rozet"),
+        ("Veterinerler", "Veterinerler", "stetoskop"),
+        ("CalismaSaatleri", "Çalışma saatleri", "saat"),
+        ("Raporlar", "Raporlar", "grafik")
     };
 }
 <!DOCTYPE html>
@@ -20,9 +21,12 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1C2E4A" />
+    <meta name="theme-color" content="#1B4D3E" />
     <title>@ViewData["Title"] - Yönetim - @klinikAdi</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -30,21 +34,21 @@
     <div class="vk-admin">
         <nav class="vk-admin-menu" aria-label="Yönetim menüsü">
             <a class="vk-marka" asp-area="" asp-controller="Home" asp-action="Index" title="@klinikAdi">
-                <span class="vk-rozet" aria-hidden="true"></span>
-                <span>@kisaAd</span>
+                <span class="vk-logo" aria-hidden="true">@Ikon.Svg("pati")</span>
+                <span class="vk-marka-yazi">@kisaAd<small>Yönetim</small></span>
             </a>
-            <div class="vk-admin-etiket">Yönetim</div>
+            <div class="vk-admin-etiket">Menü</div>
             <ul>
-                @foreach (var (c, baslik) in menu)
+                @foreach (var (c, baslik, ikon) in menu)
                 {
-                    <li><a class="@Aktif(c)" aria-current="@Aria(c)" asp-area="Admin" asp-controller="@c" asp-action="Index">@baslik</a></li>
+                    <li><a class="@Aktif(c)" aria-current="@Aria(c)" asp-area="Admin" asp-controller="@c" asp-action="Index">@Ikon.Svg(ikon) @baslik</a></li>
                 }
-                <li><a asp-area="" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                <li><a asp-area="" asp-controller="Randevular" asp-action="Index">@Ikon.Svg("takvim") Randevular</a></li>
             </ul>
             <div class="vk-admin-alt">
-                <a asp-area="" asp-controller="Home" asp-action="Index">Siteye dön</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index">@Ikon.Svg("ev") Siteye dön</a>
                 <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
-                    <button type="submit">Çıkış</button>
+                    <button type="submit">@Ikon.Svg("cikis") Çıkış</button>
                 </form>
             </div>
         </nav>

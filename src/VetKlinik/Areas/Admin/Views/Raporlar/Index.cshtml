@@ -7,7 +7,16 @@
     </div>
 </div>
 
-<form id="raporFormu" class="vk-panel row g-2 align-items-end mx-0 mb-4">
+<form id="raporFormu" class="vk-panel row g-3 align-items-end mx-0 mb-4">
+    <div class="col-12">
+        <span class="form-label d-block">Hızlı dönem</span>
+        @* data-donem değerlerini hizmet-ciro.js okur ve tarih kutularını doldurur. *@
+        <div class="vk-donemler" role="group" aria-label="Hızlı dönem seçimi">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-donem="bu-ay">Bu ay</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-donem="gecen-ay">Geçen ay</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-donem="son-30">Son 30 gün</button>
+        </div>
+    </div>
     <div class="col-sm-4 col-md-3">
         <label for="baslangic" class="form-label">Başlangıç</label>
         <input type="date" id="baslangic" name="baslangic" class="form-control" />
@@ -17,11 +26,11 @@
         <input type="date" id="bitis" name="bitis" class="form-control" />
     </div>
     <div class="col-sm-4 col-md-3">
-        <button type="submit" class="btn btn-primary">Raporu getir</button>
+        <button type="submit" class="btn btn-primary">@Ikon.Svg("grafik") Raporu getir</button>
     </div>
 </form>
 
-<div id="raporSonucu">
+<div id="raporSonucu" aria-live="polite">
     <noscript><div class="alert alert-warning">Rapor için JavaScript gerekir.</div></noscript>
 </div>
 

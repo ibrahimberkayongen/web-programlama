@@ -2,6 +2,10 @@
 @{
     var baslik = User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım";
     ViewData["Title"] = baslik;
+    // Veteriner yalnız kendi randevularını görür; her satırda kendi adı tekrar etmesin diye Veteriner sütunu gizlenir.
+    var veterinerSutunu = !User.IsInRole(Roller.Veteriner);
+    // Onay bekleyen randevuda işlem yapabilenler (veteriner/admin) satırda belirgin "İncele" düğmesi görür.
+    var islemYapabilir = User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin);
 }
 
 <div class="vk-sayfa-baslik">
@@ -11,7 +15,7 @@
     </div>
     @if (User.IsInRole(Roller.Uye))
     {
-        <a asp-action="Al" class="btn btn-randevu">Randevu al</a>
+        <a asp-action="Al" class="btn btn-randevu">@Ikon.Svg("takvim") Randevu al</a>
     }
 </div>
 
@@ -28,7 +32,19 @@
 
 @if (Model.Count == 0)
 {
-    <p class="vk-panel vk-bos">Görüntülenecek randevu yok.</p>
+    <div class="vk-panel vk-bos">
+        <div class="vk-bos-ikon">@Ikon.Svg("takvim")</div>
+        <strong>Görüntülenecek randevu yok</strong>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <p>Yeni bir randevu alarak başlayabilirsiniz.</p>
+            <a asp-action="Al" class="btn btn-randevu">Randevu al</a>
+        }
+        else
+        {
+            <p>Seçili duruma uyan randevu bulunmuyor.</p>
+        }
+    </div>
 }
 else
 {
@@ -40,22 +56,40 @@ else
                     <th>Saat</th>
                     <th>Evcil hayvan</th>
                     <th>Hizmet</th>
-                    <th>Veteriner</th>
+                    @if (veterinerSutunu)
+                    {
+                        <th>Veteriner</th>
+                    }
                     <th class="text-end">Ücret</th>
                     <th>Durum</th>
+                    <th><span class="visually-hidden">İşlem</span></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var r in Model)
                 {
-                    <tr>
-                        <td><a asp-action="Detay" asp-route-id="@r.Id">@r.Baslangic.ToString("dd.MM.yyyy ddd")</a></td>
-                        <td>@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</td>
+                    var bekliyor = r.Durum == RandevuDurumu.Bekliyor;
+                    <tr class="@(bekliyor && islemYapabilir ? "vk-satir-bekliyor" : "")">
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy ddd")</td>
+                        <td class="text-nowrap">@r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</td>
                         <td>@r.EvcilHayvan.Ad</td>
                         <td>@r.Hizmet.Ad</td>
-                        <td>@r.Veteriner.Unvan @r.Veteriner.Kullanici.AdSoyad</td>
-                        <td class="text-end">@r.Ucret.ToString("N2") ₺</td>
+                        @if (veterinerSutunu)
+                        {
+                            <td>@r.Veteriner.Unvan @r.Veteriner.Kullanici.AdSoyad</td>
+                        }
+                        <td class="text-end text-nowrap">@r.Ucret.ToString("C")</td>
                         <td><span class="@r.Durum.RozetSinifi()">@r.Durum.TurkceAd()</span></td>
+                        <td class="text-end">
+                            @if (bekliyor && islemYapabilir)
+                            {
+                                <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-primary text-nowrap">İncele / işlem yap</a>
+                            }
+                            else
+                            {
+                                <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

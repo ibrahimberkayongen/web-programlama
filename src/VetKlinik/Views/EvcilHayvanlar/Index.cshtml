@@ -16,7 +16,7 @@
     @if (uye && Model.Count > 0)
     {
         <div class="vk-sayfa-baslik__eylem">
-            <a asp-action="Olustur" class="btn btn-primary">Hayvan ekle</a>
+            <a asp-action="Olustur" class="btn btn-primary">@Ikon.Svg("arti") Hayvan ekle</a>
         </div>
     }
 </div>
@@ -24,10 +24,11 @@
 @if (Model.Count == 0)
 {
     <div class="vk-panel vk-bos">
+        <div class="vk-bos-ikon">@Ikon.Svg("pati")</div>
         @if (uye)
         {
             <p>Henüz kayıtlı hayvanınız yok. Randevu alabilmek için önce hayvanınızı ekleyin.</p>
-            <a asp-action="Olustur" class="btn btn-primary">Hayvan ekle</a>
+            <a asp-action="Olustur" class="btn btn-primary">@Ikon.Svg("arti") Hayvan ekle</a>
         }
         else
         {
@@ -46,7 +47,7 @@
                 }
                 else
                 {
-                    <div class="vk-hayvan-bos" aria-hidden="true">@h.Ad[..1].ToUpper()</div>
+                    <div class="vk-hayvan-bos" aria-hidden="true">@Ikon.Svg(HayvanGorunumu.TurIkonu(h.Tur))</div>
                 }
                 <div class="card-body">
                     <h2 class="h5 card-title mb-1">

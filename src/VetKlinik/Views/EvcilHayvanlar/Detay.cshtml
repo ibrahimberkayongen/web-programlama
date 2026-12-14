@@ -5,6 +5,8 @@
     var asiYazabilir = (bool)ViewData["AsiYazabilir"]!;
     var asiSilebilir = (bool)ViewData["AsiSilebilir"]!;
     var bugun = DateOnly.FromDateTime(DateTime.Today);
+    // Aşı ekleme/düzenleme/silme yetkisi yoksa tablonun sağındaki boş işlem sütunu hiç çizilmez.
+    var islemSutunu = asiYazabilir || asiSilebilir;
 }
 
 <div class="vk-sayfa-baslik">
@@ -28,12 +30,17 @@
             {
                 <img src="@Model.FotografYolu" alt="@Model.Ad" class="vk-hayvan-foto mb-3" />
             }
-            <dl class="row mb-0">
-                <dt class="col-5">Tür</dt><dd class="col-7">@Model.Tur</dd>
-                <dt class="col-5">Irk</dt><dd class="col-7">@(Model.Irk ?? "-")</dd>
-                <dt class="col-5">Doğum tarihi</dt><dd class="col-7">@Model.DogumTarihi.ToString("d MMMM yyyy")</dd>
-                <dt class="col-5">Kilo</dt><dd class="col-7 rakam">@Model.Kilo.ToString("0.##") kg</dd>
-                <dt class="col-5">Sahibi</dt><dd class="col-7 mb-0">@Model.Sahip.AdSoyad</dd>
+            else
+            {
+                <div class="vk-hayvan-yer mb-3" aria-hidden="true">@Ikon.Svg(HayvanGorunumu.TurIkonu(Model.Tur))</div>
+            }
+            <dl class="vk-kunye">
+                <dt>Tür</dt><dd>@Model.Tur</dd>
+                <dt>Irk</dt><dd>@(Model.Irk ?? "-")</dd>
+                <dt>Yaş</dt><dd>@HayvanGorunumu.YasMetni(Model.DogumTarihi, bugun)</dd>
+                <dt>Doğum tarihi</dt><dd class="rakam">@Model.DogumTarihi.ToString("d MMMM yyyy")</dd>
+                <dt>Kilo</dt><dd class="rakam">@Model.Kilo.ToString("0.##") kg</dd>
+                <dt>Sahibi</dt><dd>@Model.Sahip.AdSoyad</dd>
             </dl>
         </section>
     </div>
@@ -43,12 +50,15 @@
                 <h2 id="asiBaslik">Aşı kayıtları</h2>
                 @if (asiYazabilir)
                 {
-                    <a asp-controller="Asilar" asp-action="Ekle" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">Aşı ekle</a>
+                    <a asp-controller="Asilar" asp-action="Ekle" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">@Ikon.Svg("arti") Aşı ekle</a>
                 }
             </div>
             @if (Model.AsiKayitlari.Count == 0)
             {
-                <p class="text-muted mt-3 mb-0">Henüz aşı kaydı yok.</p>
+                <div class="vk-bos pb-2">
+                    <div class="vk-bos-ikon">@Ikon.Svg("siringa")</div>
+                    <p>Henüz aşı kaydı yok.</p>
+                </div>
             }
             else
             {
@@ -60,7 +70,10 @@
                                 <th>Yapıldı</th>
                                 <th>Sonraki doz</th>
                                 <th>Veteriner</th>
-                                <th></th>
+                                @if (islemSutunu)
+                                {
+                                    <th><span class="visually-hidden">İşlem</span></th>
+                                }
                             </tr>
                         </thead>
                         <tbody>
@@ -88,7 +101,9 @@
                                         }
                                     </td>
                                     <td>@(a.Veteriner?.Kullanici.AdSoyad ?? "-")</td>
-                                    <td class="text-end text-nowrap">
+                                    @if (islemSutunu)
+                                    {
+                                        <td class="text-end text-nowrap">
                                         @if (asiYazabilir)
                                         {
                                             <a asp-controller="Asilar" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
@@ -101,6 +116,7 @@
                                             </form>
                                         }
                                     </td>
+                                    }
                                 </tr>
                             }
                         </tbody>

@@ -4,21 +4,28 @@
     var klinikAdres = Ayarlar["Klinik:Adres"];
     var klinikTelefon = Ayarlar["Klinik:Telefon"];
     var klinikTelefonBaglantisi = "tel:" + new string((klinikTelefon ?? "").Where(c => char.IsDigit(c) || c == '+').ToArray());
+    // "Öngen Veteriner Kliniği" → logoda "Öngen" büyük, "Veteriner Kliniği" altında küçük.
+    var adParcalari = klinikAdi.Split(' ', 2);
     var aktifAlan = ViewContext.RouteData.Values["area"] as string ?? "";
     var aktifController = ViewContext.RouteData.Values["controller"] as string ?? "";
     string Aktif(string controller, string alan = "") =>
         string.Equals(aktifController, controller, StringComparison.OrdinalIgnoreCase)
         && string.Equals(aktifAlan, alan, StringComparison.OrdinalIgnoreCase) ? "aktif" : "";
     string? AktifAria(string controller, string alan = "") => Aktif(controller, alan) == "" ? null : "page";
+    var randevuDugmesi = User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye);
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1C2E4A" />
+    <meta name="theme-color" content="#1B4D3E" />
     <title>@ViewData["Title"] - @klinikAdi</title>
     <script type="importmap"></script>
+    @* Yazı tipi Google Fonts'tan gelir; internet yoksa site.css'teki yedek font (Segoe UI) kullanılır. *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
@@ -26,17 +33,23 @@
 <body>
     <header class="vk-ust">
         <nav class="navbar navbar-expand-lg" aria-label="Ana menü">
-            <div class="container-fluid px-lg-4">
+            <div class="container">
                 <a class="vk-marka" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="vk-rozet" aria-hidden="true"></span>
-                    <span>@klinikAdi</span>
+                    <span class="vk-logo" aria-hidden="true">@Ikon.Svg("pati")</span>
+                    <span class="vk-marka-yazi">
+                        @adParcalari[0]
+                        @if (adParcalari.Length > 1)
+                        {
+                            <small>@adParcalari[1]</small>
+                        }
+                    </span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu"
                         aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse justify-content-between" id="anaMenu">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav gap-lg-1">
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Klinik")" aria-current="@AktifAria("Klinik")" asp-area="" asp-controller="Klinik" asp-action="Index">Klinik</a>
                         </li>
@@ -61,29 +74,14 @@
                             <li class="nav-item">
                                 <a class="nav-link @Aktif("Musaitlik")" aria-current="@AktifAria("Musaitlik")" asp-area="" asp-controller="Musaitlik" asp-action="Index">Müsaitliğim</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Aktif("Profil")" aria-current="@AktifAria("Profil")" asp-area="" asp-controller="Profil" asp-action="Duzenle">Profilim</a>
-                            </li>
-                        }
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Aktif("McpAnahtarlari")" aria-current="@AktifAria("McpAnahtarlari")" asp-area="" asp-controller="McpAnahtarlari" asp-action="Index">MCP Anahtarlarım</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roller.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @(aktifAlan == "Admin" ? "aktif" : "")" aria-current="@(aktifAlan == "Admin" ? "page" : null)" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a>
-                            </li>
                         }
                     </ul>
-                    <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-lg-2">
-                        <partial name="_GirisPartial" />
-                        @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
+                    <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 py-2 py-lg-0">
+                        @if (randevuDugmesi)
                         {
-                            <a class="btn btn-randevu btn-sm align-self-start align-self-lg-center my-2 my-lg-0 ms-lg-2" asp-area="" asp-controller="Randevular" asp-action="Al">Randevu al</a>
+                            <a class="btn btn-randevu btn-sm order-lg-2" asp-area="" asp-controller="Randevular" asp-action="Al">@Ikon.Svg("takvim") Randevu al</a>
                         }
+                        <partial name="_GirisPartial" />
                     </div>
                 </div>
             </div>
@@ -111,12 +109,33 @@
     </main>
 
     <footer class="vk-alt">
-        <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
-            <div>
-                <strong>@klinikAdi</strong><br />
-                @klinikAdres, <a href="@klinikTelefonBaglantisi">@klinikTelefon</a>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <a class="vk-marka" asp-area="" asp-controller="Home" asp-action="Index">
+                        <span class="vk-logo" aria-hidden="true">@Ikon.Svg("pati")</span>
+                        <span>@klinikAdi</span>
+                    </a>
+                    <p class="mb-0" style="max-width: 36ch">Kedi ve köpekleriniz için muayene, aşı ve tedavi. Hekiminizi ve saatinizi çevrim içi seçin.</p>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <h2>İletişim</h2>
+                    <ul>
+                        <li>@Ikon.Svg("konum") <span>@klinikAdres</span></li>
+                        <li>@Ikon.Svg("telefon") <a href="@klinikTelefonBaglantisi">@klinikTelefon</a></li>
+                        <li>@Ikon.Svg("saat") <a asp-area="" asp-controller="Klinik" asp-action="Index">Çalışma saatleri</a></li>
+                    </ul>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <h2>Hızlı bağlantılar</h2>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Klinik" asp-action="Index">Klinik ve ücretler</a></li>
+                        <li><a asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                        <li><a asp-area="" asp-controller="Randevular" asp-action="Al">Randevu al</a></li>
+                    </ul>
+                </div>
             </div>
-            <a asp-area="" asp-controller="Klinik" asp-action="Index">Çalışma saatleri ve hizmetler</a>
+            <div class="vk-alt-taban">© @DateTime.Today.Year @klinikAdi</div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

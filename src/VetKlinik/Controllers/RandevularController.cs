@@ -137,7 +137,7 @@ public class RandevularController(
             Hayvanlar = (await hayvanlar.ListeleAsync(baglam))
                 .Select(h => new SelectListItem(h.Ad, h.Id.ToString(), h.Id == hayvanId)).ToList(),
             Hizmetler = (await hizmetler.ListeleAsync(yalnizcaAktifler: true))
-                .Select(h => new SelectListItem($"{h.Ad} ({h.SureDakika} dk, {h.Ucret:N2} ₺)", h.Id.ToString(), h.Id == hizmetId))
+                .Select(h => new SelectListItem($"{h.Ad} ({h.SureDakika} dk, {h.Ucret:C})", h.Id.ToString(), h.Id == hizmetId))
                 .ToList()
         };
     }

@@ -1,25 +1,44 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<Kullanici> GirisYoneticisi
+@*
+    Sağ üst köşe. Giriş yapan kullanıcı için profil menüsü (Bootstrap dropdown);
+    misafir için "Giriş" ve "Kayıt ol". Çıkış bir POST formudur (antiforgery token'ı form tag helper ekler).
+*@
 
-<ul class="navbar-nav align-items-lg-center">
-    @if (GirisYoneticisi.IsSignedIn(User))
-    {
-        <li class="nav-item">
-            <span class="nav-link vk-kullanici">@User.Identity!.Name</span>
-        </li>
-        <li class="nav-item">
-            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
-                <button type="submit" class="nav-link btn btn-link">Çıkış</button>
-            </form>
-        </li>
-    }
-    else
-    {
-        <li class="nav-item">
-            <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Kayit">Kayıt ol</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş</a>
-        </li>
-    }
-</ul>
+@if (GirisYoneticisi.IsSignedIn(User))
+{
+    var eposta = User.Identity!.Name ?? "";
+    var rol = User.IsInRole(Roller.Admin) ? "Yönetici" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : "Üye";
+    <div class="dropdown">
+        <button class="vk-profil-dugme dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="vk-avatar" aria-hidden="true">@(eposta.Length > 0 ? char.ToUpper(eposta[0]) : '?')</span>
+            <span class="vk-profil-ad">@eposta</span>
+            @Ikon.Svg("asagi")
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><h2 class="dropdown-header">@rol hesabı</h2></li>
+            @if (User.IsInRole(Roller.Veteriner))
+            {
+                <li><a class="dropdown-item" asp-area="" asp-controller="Profil" asp-action="Duzenle">@Ikon.Svg("kullanici") Profilim</a></li>
+            }
+            <li><a class="dropdown-item" asp-area="" asp-controller="McpAnahtarlari" asp-action="Index">@Ikon.Svg("anahtar") MCP Anahtarlarım</a></li>
+            @if (User.IsInRole(Roller.Admin))
+            {
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">@Ikon.Svg("panel") Admin Paneli</a></li>
+            }
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
+                    <button type="submit" class="dropdown-item">@Ikon.Svg("cikis") Çıkış</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="d-flex align-items-center gap-1">
+        <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş</a>
+        <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Kayit">Kayıt ol</a>
+    </div>
+}

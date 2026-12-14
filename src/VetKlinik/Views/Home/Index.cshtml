@@ -3,136 +3,153 @@
     ViewData["Title"] = "Ana Sayfa";
     var telefonBaglantisi = "tel:" + new string(Model.Telefon.Where(c => char.IsDigit(c) || c == '+').ToArray());
     var girisYapti = User.Identity?.IsAuthenticated == true;
-    // "Öngen Veteriner Kliniği" → büyük satır "Öngen", alt satır "Veteriner Kliniği".
-    var adParcalari = Model.Ad.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-    var buyukAd = adParcalari.ElementAtOrDefault(0) ?? Model.Ad;
-    var altAd = adParcalari.ElementAtOrDefault(1);
-    static string BasHarfler(string adSoyad) =>
-        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+    var acikMi = Model.Bugun is not null && !Model.Bugun.KapaliMi;
 }
 
-<section class="vk-acilis" aria-labelledby="klinikAdi">
+<section class="vk-hero" aria-labelledby="heroBaslik">
     <div>
-        <h1 id="klinikAdi" class="vk-acilis-ad">
-            <span class="vk-acilis-buyuk">@buyukAd</span>
-            @if (altAd is not null)
-            {
-                <span class="vk-acilis-alt">@altAd</span>
-            }
-        </h1>
-        <p class="vk-acilis-yazi">
-            Serdivan'da kedi ve köpekleriniz için muayene, aşı ve tedavi. Hekiminizi ve saatinizi siz seçin.
+        <span class="vk-ust-yazi">@Model.Ad</span>
+        <h1 id="heroBaslik">Serdivan'da dostlarınız için <em>güvenilir</em> veteriner bakımı</h1>
+        <p class="vk-hero-yazi">
+            Kedi ve köpekleriniz için muayene, aşı ve tedavi. Hekiminizi ve saatinizi çevrim içi seçin, randevunuz onaylanınca haberiniz olsun.
         </p>
 
         @if (!girisYapti)
         {
-            <div class="d-flex flex-wrap align-items-center gap-3">
-                <a asp-controller="Hesap" asp-action="Giris"
-                   asp-route-returnUrl="@Url.Action("Al", "Randevular")"
-                   class="btn btn-randevu btn-lg">Randevu al</a>
-                <a asp-controller="Veterinerler" asp-action="Index">Hekimlerimizi tanıyın</a>
+            <div class="vk-hero-eylemler">
+                <a asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@Url.Action("Al", "Randevular")"
+                   class="btn btn-randevu btn-lg">@Ikon.Svg("takvim") Randevu al</a>
+                <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-primary btn-lg">Hekimlerimizi tanıyın</a>
             </div>
-            <p class="small text-muted mt-2 mb-0">Randevu almak için üye girişi gerekir.</p>
+            <p class="vk-hero-not">Randevu almak için üye girişi gerekir. Hesabınız yoksa <a asp-controller="Hesap" asp-action="Kayit">ücretsiz kayıt olun</a>.</p>
         }
         else if (User.IsInRole(Roller.Uye))
         {
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Randevular" asp-action="Al" class="btn btn-randevu btn-lg">Randevu al</a>
+            <div class="vk-hero-eylemler">
+                <a asp-controller="Randevular" asp-action="Al" class="btn btn-randevu btn-lg">@Ikon.Svg("takvim") Randevu al</a>
                 <a asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevularım</a>
                 <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hayvanlarım</a>
             </div>
         }
         else if (User.IsInRole(Roller.Veteriner))
         {
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Randevular" asp-action="Index" class="btn btn-primary btn-lg">Randevularım</a>
+            <div class="vk-hero-eylemler">
+                <a asp-controller="Randevular" asp-action="Index" class="btn btn-primary btn-lg">@Ikon.Svg("takvim") Randevularım</a>
                 <a asp-controller="Musaitlik" asp-action="Index" class="btn btn-outline-primary btn-lg">Müsaitliğim</a>
                 <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hastalarım</a>
             </div>
         }
         else if (User.IsInRole(Roller.Admin))
         {
-            <div class="d-flex flex-wrap gap-2">
-                <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg">Admin Paneli</a>
+            <div class="vk-hero-eylemler">
+                <a asp-area="Admin" asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg">@Ikon.Svg("panel") Admin Paneli</a>
                 <a asp-area="" asp-controller="Randevular" asp-action="Index" class="btn btn-outline-primary btn-lg">Randevular</a>
                 <a asp-area="Admin" asp-controller="Raporlar" asp-action="Index" class="btn btn-outline-secondary btn-lg">Raporlar</a>
             </div>
         }
+
+        <ul class="vk-guvenler">
+            <li>@Ikon.Svg("takvim-onay") Çevrim içi randevu</li>
+            <li>@Ikon.Svg("stetoskop") Hekiminizi siz seçin</li>
+            <li>@Ikon.Svg("siringa") Aşı takvimi takibi</li>
+        </ul>
     </div>
 
-    <dl class="vk-kunye-blok">
-        <dt>Bugün</dt>
-        <dd>
-            @if (Model.Bugun is null || Model.Bugun.KapaliMi)
-            {
-                <span class="vk-bugun vk-bugun-kapali">Bugün kapalıyız</span>
-            }
-            else
-            {
-                <span class="vk-bugun rakam">@($"{Model.Bugun.Acilis:HH:mm} – {Model.Bugun.Kapanis:HH:mm}") açığız</span>
-            }
-            <br /><a asp-controller="Klinik" asp-action="Index" class="small">Haftalık saatler</a>
-        </dd>
-        <dt>Telefon</dt>
-        <dd><a class="vk-tel rakam" href="@telefonBaglantisi">@Model.Telefon</a></dd>
-        <dt>Adres</dt>
-        <dd class="mb-0">@Model.Adres</dd>
-    </dl>
+    <div class="vk-hero-gorsel">
+        @* Süs illüstrasyonu: sprite'taki pati, artı ve kalp ikonlarından kurulur; dışarıdan görsel indirilmez. *@
+        <svg class="vk-cizim" viewBox="0 0 480 400" role="img" aria-label="Pati ve sağlık simgeleriyle klinik illüstrasyonu">
+            <rect width="480" height="400" fill="#EBF3F0" />
+            <circle cx="300" cy="190" r="165" fill="#DDEBE4" />
+            <circle cx="300" cy="190" r="118" fill="#FFFFFF" />
+            <circle cx="300" cy="190" r="140" fill="none" stroke="#C9DDD5" stroke-width="2" stroke-dasharray="4 10" />
+            <use href="@Ikon.SpriteYolu#pati" x="225" y="115" width="150" height="150"
+                 fill="none" stroke="#1B4D3E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="410" cy="78" r="30" fill="#B05A2C" />
+            <use href="@Ikon.SpriteYolu#arti" x="392" y="60" width="36" height="36"
+                 fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="112" cy="110" r="44" fill="#FBEEE6" />
+            <use href="@Ikon.SpriteYolu#kalp" x="88" y="86" width="48" height="48"
+                 fill="none" stroke="#B05A2C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="438" cy="330" r="12" fill="#C9DDD5" />
+            <circle cx="60" cy="250" r="7" fill="#C9DDD5" />
+        </svg>
+
+        <div class="vk-bilgi-kart">
+            <ul>
+                <li>
+                    <span class="vk-bilgi-ikon" aria-hidden="true">@Ikon.Svg("saat")</span>
+                    <div>
+                        <small>Bugün</small>
+                        @if (acikMi)
+                        {
+                            <strong class="rakam"><span class="vk-acik-nokta" aria-hidden="true"></span>@($"{Model.Bugun!.Acilis:HH:mm} – {Model.Bugun.Kapanis:HH:mm}") açığız</strong>
+                        }
+                        else
+                        {
+                            <strong><span class="vk-acik-nokta vk-kapali-nokta" aria-hidden="true"></span>Bugün kapalıyız</strong>
+                        }
+                    </div>
+                </li>
+                <li>
+                    <span class="vk-bilgi-ikon" aria-hidden="true">@Ikon.Svg("telefon")</span>
+                    <div><small>Telefon</small><a class="rakam" href="@telefonBaglantisi">@Model.Telefon</a></div>
+                </li>
+                <li>
+                    <span class="vk-bilgi-ikon" aria-hidden="true">@Ikon.Svg("konum")</span>
+                    <div><small>Adres</small>@Model.Adres</div>
+                </li>
+            </ul>
+        </div>
+    </div>
 </section>
 
-<div class="row g-5">
-    <section class="col-lg-7" aria-labelledby="hizmetlerBaslik">
-        <div class="vk-bolum-basi">
+<section class="vk-bolum" aria-labelledby="hizmetlerBaslik">
+    <div class="vk-bolum-basi">
+        <div>
+            <span class="vk-ust-yazi">Hizmetler</span>
             <h2 id="hizmetlerBaslik">Hizmetler ve ücretler</h2>
-            @if (Model.HizmetSayisi > Model.OneCikanHizmetler.Count)
-            {
-                <a asp-controller="Klinik" asp-action="Index">Tüm hizmetler (@Model.HizmetSayisi)</a>
-            }
         </div>
-
-        @if (Model.OneCikanHizmetler.Count == 0)
+        @if (Model.HizmetSayisi > Model.OneCikanHizmetler.Count)
         {
-            <p class="vk-bos">Şu an listelenecek hizmet yok.</p>
+            <a asp-controller="Klinik" asp-action="Index" class="vk-ikonlu">Tüm hizmetler (@Model.HizmetSayisi) @Ikon.Svg("ok-sag")</a>
         }
-        <ul class="vk-fiyat-listesi">
-            @foreach (var h in Model.OneCikanHizmetler)
-            {
-                <li>
-                    <span class="vk-fiyat-ad">@h.Ad</span>
-                    <span class="vk-fiyat-nokta" aria-hidden="true"></span>
-                    <span class="vk-fiyat-sure">@h.SureDakika dk</span>
-                    <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
-                    @if (!string.IsNullOrWhiteSpace(h.Aciklama))
-                    {
-                        <span class="vk-fiyat-aciklama">@h.Aciklama</span>
-                    }
-                </li>
-            }
-        </ul>
-    </section>
+    </div>
 
-    <section class="col-lg-5" aria-labelledby="hekimlerBaslik">
-        <div class="vk-bolum-basi">
+    @if (Model.OneCikanHizmetler.Count == 0)
+    {
+        <div class="vk-panel vk-bos">
+            <div class="vk-bos-ikon">@Ikon.Svg("liste")</div>
+            <p>Şu an listelenecek hizmet yok.</p>
+        </div>
+    }
+    <ul class="vk-hizmetler">
+        @foreach (var h in Model.OneCikanHizmetler)
+        {
+            <partial name="_HizmetKarti" model="h" />
+        }
+    </ul>
+</section>
+
+<section aria-labelledby="hekimlerBaslik">
+    <div class="vk-bolum-basi">
+        <div>
+            <span class="vk-ust-yazi">Ekibimiz</span>
             <h2 id="hekimlerBaslik">Hekimlerimiz</h2>
-            <a asp-controller="Veterinerler" asp-action="Index">Tüm hekimler (@Model.HekimSayisi)</a>
         </div>
+        <a asp-controller="Veterinerler" asp-action="Index" class="vk-ikonlu">Tüm hekimler (@Model.HekimSayisi) @Ikon.Svg("ok-sag")</a>
+    </div>
 
-        @if (Model.Hekimler.Count == 0)
+    @if (Model.Hekimler.Count == 0)
+    {
+        <div class="vk-panel vk-bos">
+            <div class="vk-bos-ikon">@Ikon.Svg("stetoskop")</div>
+            <p>Şu an listelenecek hekim yok.</p>
+        </div>
+    }
+    <ul class="vk-hekim-kartlar">
+        @foreach (var v in Model.Hekimler)
         {
-            <p class="vk-bos">Şu an listelenecek hekim yok.</p>
+            <partial name="_HekimKarti" model="v" />
         }
-        <ul class="vk-hekimler">
-            @foreach (var v in Model.Hekimler)
-            {
-                <li class="vk-hekim">
-                    <span class="vk-avatar" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
-                    <div>
-                        <a class="vk-hekim-ad" asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@v.Id">@v.Unvan @v.Kullanici.AdSoyad</a>
-                        <div class="vk-hekim-uzmanlik">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</div>
-                    </div>
-                    <span class="vk-hekim-git" aria-hidden="true">Profil</span>
-                </li>
-            }
-        </ul>
-    </section>
-</div>
+    </ul>
+</section>

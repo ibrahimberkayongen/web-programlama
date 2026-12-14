@@ -1,10 +1,37 @@
 ﻿@model VetKlinik.ViewModels.Randevular.RandevuAlViewModel
-@{ ViewData["Title"] = "Randevu Al"; }
+@{
+    ViewData["Title"] = "Randevu Al";
+    static string BasHarfler(string adSoyad) =>
+        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+
+    // Bir saat grubu (Sabah / Öğleden sonra): her saat ayrı bir POST formu.
+    // JS kapalıysa düğmeye basınca randevu doğrudan gönderilir; JS açıksa randevu-al.js önce onay çubuğunu gösterir.
+    // randevu-al.js aynı yapıyı (sınıflar, gizli alanlar, data-* öznitelikleri) kendisi de üretir.
+    async Task SaatGrubu(string baslik, string ikon, VetKlinik.Services.HekimUygunSaatleri hekim, IEnumerable<DateTime> saatler)
+    {
+        if (!saatler.Any()) return;
+        <div class="vk-saat-grup">
+            <h3>@Ikon.Svg(ikon) @baslik</h3>
+            <div class="vk-saat-liste">
+                @foreach (var saat in saatler)
+                {
+                    <form asp-action="Al" method="post" data-hekim="@hekim.Unvan @hekim.AdSoyad" data-saat="@saat.ToString("HH:mm")">
+                        <input type="hidden" name="EvcilHayvanId" value="@Model.HayvanId" />
+                        <input type="hidden" name="HizmetId" value="@Model.HizmetId" />
+                        <input type="hidden" name="VeterinerId" value="@hekim.VeterinerId" />
+                        <input type="hidden" name="Baslangic" value="@saat.ToString("yyyy-MM-ddTHH:mm")" />
+                        <button type="submit" class="vk-saat-btn" aria-pressed="false">@saat.ToString("HH:mm")</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+}
 
 <div class="vk-sayfa-baslik">
     <div>
         <h1>Randevu al</h1>
-        <p class="vk-sayfa-baslik__metin">Hayvanınızı, hizmeti ve günü seçin; o gün boş olan hekimler ve saatler listelenir.</p>
+        <p class="vk-sayfa-baslik__metin">Hayvanınızı, hizmeti ve günü seçin; o gün boş olan hekimler ve saatler listelenir. Saati seçtikten sonra özeti kontrol edip onaylarsınız.</p>
     </div>
 </div>
 
@@ -13,8 +40,10 @@
 @if (Model.Hayvanlar.Count == 0)
 {
     <div class="vk-panel vk-bos">
+        <div class="vk-bos-ikon">@Ikon.Svg("pati")</div>
+        <strong>Henüz kayıtlı hayvanınız yok</strong>
         <p>Randevu almak için önce bir evcil hayvan kaydedin.</p>
-        <a asp-controller="EvcilHayvanlar" asp-action="Olustur" class="btn btn-primary">Hayvan ekle</a>
+        <a asp-controller="EvcilHayvanlar" asp-action="Olustur" class="btn btn-primary">@Ikon.Svg("arti") Hayvan ekle</a>
     </div>
     return;
 }
@@ -33,13 +62,13 @@
             <option value="">Seçiniz</option>
         </select>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
         <label for="tarih" class="form-label">Tarih</label>
         <input id="tarih" name="tarih" type="date" class="form-control" required
                value="@Model.Tarih?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
     </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary w-100">Saatleri göster</button>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary w-100 text-nowrap">@Ikon.Svg("saat") Saatleri göster</button>
     </div>
 </form>
 
@@ -51,29 +80,43 @@
 {
     if (Model.Saatler.All(h => h.Saatler.Count == 0))
     {
-        <p class="text-muted">Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.</p>
+        <div class="vk-panel vk-bos">
+            <div class="vk-bos-ikon">@Ikon.Svg("takvim")</div>
+            <p>Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.</p>
+        </div>
     }
     foreach (var hekim in Model.Saatler.Where(h => h.Saatler.Count > 0))
     {
-        <div class="card mb-3">
+        <div class="card vk-hekim-saat mb-3">
             <div class="card-body">
-                <h2 class="h5">@hekim.Unvan @hekim.AdSoyad</h2>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach (var saat in hekim.Saatler)
-                    {
-                        <form asp-action="Al" method="post">
-                            <input type="hidden" name="EvcilHayvanId" value="@Model.HayvanId" />
-                            <input type="hidden" name="HizmetId" value="@Model.HizmetId" />
-                            <input type="hidden" name="VeterinerId" value="@hekim.VeterinerId" />
-                            <input type="hidden" name="Baslangic" value="@saat.ToString("yyyy-MM-ddTHH:mm")" />
-                            <button type="submit" class="btn btn-sm btn-outline-success">@saat.ToString("HH:mm")</button>
-                        </form>
-                    }
+                <div class="vk-hekim-saat-bas">
+                    <span class="vk-avatar" aria-hidden="true">@BasHarfler(hekim.AdSoyad)</span>
+                    <div>
+                        <h2>@hekim.Unvan @hekim.AdSoyad</h2>
+                        <small>@hekim.Saatler.Count boş saat</small>
+                    </div>
                 </div>
+                @{ await SaatGrubu("Sabah", "saat", hekim, hekim.Saatler.Where(s => s.Hour < 12)); }
+                @{ await SaatGrubu("Öğleden sonra", "saat", hekim, hekim.Saatler.Where(s => s.Hour >= 12)); }
             </div>
         </div>
     }
 }
+</div>
+
+@* Onay çubuğu: yalnız JS açıkken, bir saat seçilince görünür. "Randevuyu onayla" seçilen saatin formunu gönderir. *@
+<div id="onayCubugu" class="vk-onay-cubugu" hidden>
+    <dl class="vk-onay-ozet">
+        <div><dt>Evcil hayvan</dt><dd id="ozetHayvan"></dd></div>
+        <div><dt>Hizmet</dt><dd id="ozetHizmet"></dd></div>
+        <div><dt>Hekim</dt><dd id="ozetHekim"></dd></div>
+        <div><dt>Tarih ve saat</dt><dd id="ozetZaman" class="rakam"></dd></div>
+        <div><dt>Ücret</dt><dd id="ozetUcret" class="rakam"></dd></div>
+    </dl>
+    <div class="vk-onay-eylem">
+        <button type="button" id="onayVazgec" class="btn btn-outline-secondary">Vazgeç</button>
+        <button type="button" id="onayGonder" class="btn btn-randevu">@Ikon.Svg("takvim-onay") Randevuyu onayla</button>
+    </div>
 </div>
 
 @section Scripts {

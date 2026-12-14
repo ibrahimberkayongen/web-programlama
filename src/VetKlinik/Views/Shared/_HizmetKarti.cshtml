@@ -1,0 +1,38 @@
+@model Hizmet
+@*
+    Tek hizmet kartı: ikon, ad, açıklama, süre rozeti, fiyat ve "Randevu al" kısayolu.
+    Ana sayfa, Klinik ve hekim detayı aynı kartı kullanır (<li> olarak; dıştaki <ul class="vk-hizmetler">).
+    Randevu kısayolu: misafir girişe, üye bu hizmet seçili randevu sayfasına gider; veteriner/admin görmez.
+*@
+@{
+    var asiMi = Model.Ad.Contains("aşı", StringComparison.CurrentCultureIgnoreCase);
+    var misafir = User.Identity?.IsAuthenticated != true;
+    var randevuAdresi = Url.Action("Al", "Randevular", new { area = "", hizmetId = Model.Id });
+}
+<li class="vk-hizmet">
+    <span class="vk-hizmet-ikon" aria-hidden="true">@Ikon.Svg(asiMi ? "siringa" : "stetoskop", "vk-ikon-buyuk")</span>
+    <div>
+        <h3 class="vk-hizmet-ad">@Model.Ad</h3>
+        @if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+        {
+            <p class="vk-hizmet-aciklama">@Model.Aciklama</p>
+        }
+    </div>
+    <div class="vk-hizmet-sag">
+        <span class="vk-fiyat">@Model.Ucret.ToString("C")</span>
+        <span class="vk-sure-rozet">@Ikon.Svg("saat") @Model.SureDakika dk</span>
+    </div>
+    @if (misafir || User.IsInRole(Roller.Uye))
+    {
+        <div class="vk-hizmet-alt">
+            @if (misafir)
+            {
+                <a asp-area="" asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@randevuAdresi" class="vk-ikonlu">Randevu al @Ikon.Svg("ok-sag")</a>
+            }
+            else
+            {
+                <a href="@randevuAdresi" class="vk-ikonlu">Randevu al @Ikon.Svg("ok-sag")</a>
+            }
+        </div>
+    }
+</li>

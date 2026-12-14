@@ -7,12 +7,16 @@
 <div class="vk-sayfa-baslik">
     <div>
         <h1>@Model.Ad</h1>
-        <p class="vk-sayfa-baslik__metin">@Model.Adres, telefon <span class="rakam">@Model.Telefon</span>. Çalışma saatlerimiz, hizmetlerimiz ve ücretlerimiz.</p>
+        <p class="vk-sayfa-baslik__metin">Çalışma saatlerimiz, hizmetlerimiz ve ücretlerimiz.</p>
+        <p class="d-flex flex-wrap gap-3 mt-2 mb-0 text-muted">
+            <span class="vk-ikonlu">@Ikon.Svg("konum") @Model.Adres</span>
+            <span class="vk-ikonlu">@Ikon.Svg("telefon") <span class="rakam">@Model.Telefon</span></span>
+        </p>
     </div>
     @if (User.Identity?.IsAuthenticated != true || User.IsInRole(Roller.Uye))
     {
         <div class="vk-sayfa-baslik__eylem">
-            <a class="btn btn-randevu" asp-controller="Randevular" asp-action="Al">Randevu al</a>
+            <a class="btn btn-randevu" asp-controller="Randevular" asp-action="Al">@Ikon.Svg("takvim") Randevu al</a>
         </div>
     }
 </div>
@@ -23,23 +27,14 @@
             <h2 id="hizmetlerBaslik">Hizmetler ve ücretler</h2>
             @if (Model.Hizmetler.Count == 0)
             {
-                <p class="vk-bos">Henüz hizmet tanımlanmadı.</p>
+                <div class="vk-bos"><div class="vk-bos-ikon">@Ikon.Svg("liste")</div><p>Henüz hizmet tanımlanmadı.</p></div>
             }
             else
             {
-                <ul class="vk-fiyat-listesi">
+                <ul class="vk-hizmetler">
                     @foreach (var h in Model.Hizmetler)
                     {
-                        <li>
-                            <span class="vk-fiyat-ad">@h.Ad</span>
-                            <span class="vk-fiyat-nokta" aria-hidden="true"></span>
-                            <span class="vk-fiyat-sure">@h.SureDakika dk</span>
-                            <span class="vk-fiyat-ucret">@h.Ucret.ToString("C")</span>
-                            @if (h.Aciklama is not null)
-                            {
-                                <span class="vk-fiyat-aciklama">@h.Aciklama</span>
-                            }
-                        </li>
+                        <partial name="_HizmetKarti" model="h" />
                     }
                 </ul>
             }

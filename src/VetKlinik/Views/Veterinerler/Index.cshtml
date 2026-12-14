@@ -1,8 +1,6 @@
 @model VetKlinik.ViewModels.Veterinerler.VeterinerListesiViewModel
 @{
     ViewData["Title"] = "Hekimlerimiz";
-    static string BasHarfler(string adSoyad) =>
-        string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
 }
 
 <div class="vk-sayfa-baslik">
@@ -46,25 +44,19 @@
     </div>
 
     <div class="col-lg-8">
-        <section class="vk-panel" aria-label="Hekim listesi">
+        <section aria-label="Hekim listesi">
             @if (Model.Veterinerler.Count == 0)
             {
-                <div class="vk-bos">
+                <div class="vk-panel vk-bos">
+                    <div class="vk-bos-ikon">@Ikon.Svg("stetoskop")</div>
                     <p>Bu ölçütlere uyan hekim yok.</p>
                     <a class="btn btn-outline-primary" asp-action="Index">Tüm hekimleri göster</a>
                 </div>
             }
-            <ul class="vk-hekimler">
+            <ul class="vk-hekim-kartlar">
                 @foreach (var v in Model.Veterinerler)
                 {
-                    <li class="vk-hekim">
-                        <span class="vk-avatar" aria-hidden="true">@BasHarfler(v.Kullanici.AdSoyad)</span>
-                        <div>
-                            <a class="vk-hekim-ad" asp-action="Detay" asp-route-id="@v.Id">@v.Unvan @v.Kullanici.AdSoyad</a>
-                            <div class="vk-hekim-uzmanlik">@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</div>
-                        </div>
-                        <span class="vk-hekim-git" aria-hidden="true">Profili gör</span>
-                    </li>
+                    <partial name="_HekimKarti" model="v" />
                 }
             </ul>
         </section>
