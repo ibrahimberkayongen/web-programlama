@@ -16,7 +16,7 @@ Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veter
 - REST API (DTO'lar, ProblemDetails hataları, OpenAPI + Scalar).
 - MCP sunucusu: hayvanlarım, aşı takvimi, uygun saatler, randevu oluşturma ve iptal işlemlerini bir yapay zekâ asistanı `/mcp` üzerinden araç olarak çağırabiliyor. Giriş kullanıcıya özel MCP anahtarıyla (Bearer) yapılıyor.
 
-Kullandıklarım: .NET 10 (SDK 10.0.401), ASP.NET Core MVC, EF Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery, xUnit. Yazı tipi Plus Jakarta Sans (Google Fonts).
+Kullandıklarım: .NET 10 (SDK 10.0.401), ASP.NET Core MVC, EF Core 10 (Code First), PostgreSQL 18 (Npgsql 10.0.4), ASP.NET Core Identity, ModelContextProtocol.AspNetCore 2.4.1, Microsoft.AspNetCore.OpenApi 10 + Scalar 3.4.3, Bootstrap 5, jQuery. Yazı tipi Plus Jakarta Sans (Google Fonts).
 
 Birkaç tasarım kararı:
 
@@ -50,8 +50,6 @@ Uygulama http://localhost:5075 adresinde açılıyor. Açılırken:
 1. Migration'lar kendiliğinden uygulanıyor (`Database.MigrateAsync`), yani `dotnet ef database update` çalıştırmaya gerek yok. Veritabanı yoksa oluşturuluyor.
 2. `Data/SeedData.cs` rolleri (Admin, Veteriner, Uye), admin hesabını ve çalışma saatlerini ekliyor.
 3. `Data/DemoVerisi.cs` demo verisini ekliyor. Bu sadece Development ortamında ve bir kere çalışıyor (`@demo.local` uzantılı kullanıcı varsa atlıyor). İçinde 3 hekim ve müsaitlikleri, 5 hizmet, 3 üye, 6 evcil hayvan, aşı kayıtları ve son 35 gün ile önümüzdeki 21 gün arasına dağılmış yaklaşık 40 randevu var. Randevuların her durumdan olmasına dikkat ettim ki sunumda panel ve rapor boş görünmesin. Tarihler verinin eklendiği güne göre hesaplanıyor.
-
-Testler ayrı bir veritabanında (`vetklinik_test`) çalışıyor, demo verisini kullanmıyor.
 
 OpenAPI belgesi `/openapi/v1.json`, Scalar arayüzü `/scalar` adresinde (sadece Development'ta açık).
 
@@ -394,25 +392,6 @@ GROUP BY r."HizmetId", h."Ad"
 
 Admin panelindeki "Bu ayın cirosu" da aynı metodu ayın ilk ve son günüyle çağırıyor, böylece panel ve rapor hep aynı rakamı gösteriyor.
 
-## Testler
-
-```powershell
-dotnet test --disable-build-servers
-```
-
-xUnit ile 74 test yazdım. Veritabanı testleri gerçek PostgreSQL'de ama ayrı bir `vetklinik_test` veritabanında çalışıyor: bağlantı dizesi user-secrets'tan okunuyor, sadece veritabanı adı değiştiriliyor. Veritabanı her test oturumunun başında silinip migration'larla baştan kuruluyor.
-
-Test ettiğim konular:
-
-- Randevu oluşturma: geçmiş saat, kapalı gün, klinik saatleri, hekim müsaitliği, pasif hizmet, hekimin vermediği hizmet, çakışma ve en yakın boş saat önerisi (bitişik randevular çakışma sayılmıyor), aynı hayvanın başka hekimle çakışan randevusu, aynı saate aynı anda gelen iki istekten sadece birinin geçmesi, bitiş saati ve ücretin hizmetten kopyalanması.
-- Durum geçişleri: onay, red, iptal, tamamlama ve bunların rol/sahiplik kontrolleri.
-- Uygun saat hesabı (15 dakikalık adımlar, dolu ve geçmiş saatler).
-- Sahiplik filtreleri, role göre listeleme ve silme kısıtları.
-- MCP anahtarı: oluşturma, hash'leme, 5 anahtar sınırı, iptal.
-- Hizmet-ciro raporu ve panel özeti.
-- Ana sayfadaki "bugün" bilgisi için günün çalışma saatinin (açık/kapalı gün) okunması.
-- Evcil hayvan sayfasındaki yaş metni ("3 yaşında", "8 aylık") ve türe göre ikon seçimi (veritabanı gerektirmiyor).
-
 ## Proje yapısı
 
 ```text
@@ -431,6 +410,5 @@ src/VetKlinik/
   wwwroot/css/        site.css (tema)
   wwwroot/img/        ikonlar.svg (sitenin tek ikon dosyası)
   wwwroot/js/         randevu-al.js (saatler + onay çubuğu), hizmet-ciro.js (rapor + grafik), Türkçe doğrulama düzeltmesi
-tests/VetKlinik.Tests/  xUnit testleri
 ekran-goruntuleri/      README'deki görseller
 ```

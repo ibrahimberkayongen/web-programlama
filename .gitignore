@@ -24,3 +24,7 @@ OdevDosyasi-*.docx
 
 # Planlama notları (yalnızca yerelde)
 docs/
+
+# Testler yalnızca yerelde (GitHuba gönderilmiyor)
+tests/
+VetKlinik.Yerel.slnx
