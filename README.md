@@ -69,111 +69,137 @@ Kayıt Ol sayfasından açılan hesaplar hep *Üye* oluyor. Veteriner hesabını
 
 ## Veri modeli (ER diyagramı)
 
+Diyagramda tablolar veritabanındaki adlarıyla ve PostgreSQL tipleriyle gösteriliyor, yani Valentina Studio'da (ya da pgAdmin'de) görünenle aynı. Çoka çok ilişkiler EF Core'un oluşturduğu ara tablolarla (`VeterinerUzmanliklari`, `VeterinerHizmetleri`) çizildi.
+
 ```mermaid
 erDiagram
-    Kullanici ||--o| Veteriner : "hekim profili"
-    Kullanici ||--o{ EvcilHayvan : "sahibi"
-    Kullanici ||--o{ McpAnahtari : "anahtarları"
-    Veteriner }o--o{ UzmanlikAlani : "VeterinerUzmanliklari"
-    Veteriner }o--o{ Hizmet : "VeterinerHizmetleri"
-    Veteriner ||--o{ MusaitlikAraligi : "müsaitlik"
-    Veteriner ||--o{ Randevu : "verir"
-    Veteriner |o--o{ AsiKaydi : "uygular"
-    EvcilHayvan ||--o{ AsiKaydi : "aşıları"
-    EvcilHayvan ||--o{ Randevu : "randevuları"
-    Hizmet ||--o{ Randevu : "hizmet"
-    Randevu ||--o| MuayeneNotu : "muayene notu"
+    AspNetUsers ||--o{ AspNetUserRoles : "rolleri"
+    AspNetRoles ||--o{ AspNetUserRoles : "kullanıcıları"
+    AspNetUsers ||--o| Veterinerler : "hekim profili"
+    AspNetUsers ||--o{ EvcilHayvanlar : "sahibi"
+    AspNetUsers ||--o{ McpAnahtarlari : "anahtarları"
+    Veterinerler ||--o{ VeterinerUzmanliklari : ""
+    UzmanlikAlanlari ||--o{ VeterinerUzmanliklari : ""
+    Veterinerler ||--o{ VeterinerHizmetleri : ""
+    Hizmetler ||--o{ VeterinerHizmetleri : ""
+    Veterinerler ||--o{ MusaitlikAraliklari : "müsaitlik"
+    Veterinerler ||--o{ Randevular : "verir"
+    Veterinerler |o--o{ AsiKayitlari : "uygular"
+    EvcilHayvanlar ||--o{ AsiKayitlari : "aşıları"
+    EvcilHayvanlar ||--o{ Randevular : "randevuları"
+    Hizmetler ||--o{ Randevular : "hizmet"
+    Randevular ||--o| MuayeneNotlari : "muayene notu"
 
-    Kullanici {
-        string Id PK
-        string Email
-        string AdSoyad
-        string PhoneNumber
+    AspNetUsers {
+        text Id PK
+        varchar(256) Email
+        varchar(256) UserName UK
+        varchar(100) AdSoyad
+        text PhoneNumber
+        text PasswordHash
     }
-    Veteriner {
-        int Id PK
-        string KullaniciId FK "benzersiz"
-        string Unvan
-        string Biyografi
+    AspNetRoles {
+        text Id PK
+        varchar(256) Name
+        varchar(256) NormalizedName UK
     }
-    UzmanlikAlani {
-        int Id PK
-        string Ad "benzersiz"
+    AspNetUserRoles {
+        text UserId PK, FK
+        text RoleId PK, FK
     }
-    Hizmet {
-        int Id PK
-        string Ad "benzersiz"
-        string Aciklama
-        int SureDakika
-        decimal Ucret
-        bool AktifMi
+    Veterinerler {
+        integer Id PK
+        text KullaniciId FK, UK
+        varchar(50) Unvan
+        varchar(1000) Biyografi
     }
-    KlinikCalismaSaati {
-        int Id PK
-        DayOfWeek Gun "benzersiz"
-        TimeOnly Acilis
-        TimeOnly Kapanis
-        bool KapaliMi
+    UzmanlikAlanlari {
+        integer Id PK
+        varchar(100) Ad UK
     }
-    MusaitlikAraligi {
-        int Id PK
-        int VeterinerId FK
-        DayOfWeek Gun
-        TimeOnly Baslangic
-        TimeOnly Bitis
+    VeterinerUzmanliklari {
+        integer UzmanliklarId PK, FK
+        integer VeterinerlerId PK, FK
     }
-    EvcilHayvan {
-        int Id PK
-        string SahipId FK
-        string Ad
-        string Tur
-        string Irk
-        DateOnly DogumTarihi
-        decimal Kilo
-        string FotografYolu
+    Hizmetler {
+        integer Id PK
+        varchar(100) Ad UK
+        varchar(500) Aciklama
+        integer SureDakika
+        numeric Ucret "10,2"
+        boolean AktifMi
     }
-    AsiKaydi {
-        int Id PK
-        int EvcilHayvanId FK
-        int VeterinerId FK "boş olabilir"
-        string AsiAdi
-        DateOnly YapilmaTarihi
-        DateOnly SonrakiDozTarihi
+    VeterinerHizmetleri {
+        integer HizmetlerId PK, FK
+        integer VeterinerlerId PK, FK
     }
-    Randevu {
-        int Id PK
-        int EvcilHayvanId FK
-        int VeterinerId FK
-        int HizmetId FK
-        DateTime Baslangic
-        DateTime Bitis
-        decimal Ucret
-        string Durum
-        string RedNedeni
-        DateTime OlusturmaTarihi
+    KlinikCalismaSaatleri {
+        integer Id PK
+        integer Gun UK "0 = Pazar"
+        time Acilis
+        time Kapanis
+        boolean KapaliMi
     }
-    MuayeneNotu {
-        int Id PK
-        int RandevuId FK "benzersiz"
-        string Teshis
-        string Tedavi
-        string Notlar
-        DateTime OlusturmaTarihi
+    MusaitlikAraliklari {
+        integer Id PK
+        integer VeterinerId FK
+        integer Gun
+        time Baslangic
+        time Bitis
     }
-    McpAnahtari {
-        int Id PK
-        string KullaniciId FK
-        string AnahtarHash "SHA-256, benzersiz"
-        string Onek
-        DateTime OlusturmaTarihi
-        DateTime SonKullanim
-        bool IptalMi
+    EvcilHayvanlar {
+        integer Id PK
+        text SahipId FK
+        varchar(50) Ad
+        varchar(30) Tur
+        varchar(50) Irk
+        date DogumTarihi
+        numeric Kilo "6,2"
+        varchar(200) FotografYolu
+    }
+    AsiKayitlari {
+        integer Id PK
+        integer EvcilHayvanId FK
+        integer VeterinerId FK "boş olabilir"
+        varchar(100) AsiAdi
+        date YapilmaTarihi
+        date SonrakiDozTarihi
+    }
+    Randevular {
+        integer Id PK
+        integer EvcilHayvanId FK
+        integer VeterinerId FK
+        integer HizmetId FK
+        timestamp Baslangic
+        timestamp Bitis
+        numeric Ucret "10,2"
+        varchar(20) Durum
+        varchar(300) RedNedeni
+        timestamp OlusturmaTarihi
+    }
+    MuayeneNotlari {
+        integer Id PK
+        integer RandevuId FK, UK
+        varchar(500) Teshis
+        varchar(1000) Tedavi
+        varchar(2000) Notlar
+        timestamp OlusturmaTarihi
+    }
+    McpAnahtarlari {
+        integer Id PK
+        text KullaniciId FK
+        varchar(64) AnahtarHash UK "SHA-256"
+        varchar(12) Onek
+        timestamp OlusturmaTarihi
+        timestamp SonKullanim
+        boolean IptalMi
     }
 ```
 
 Diyagramda görünmeyen birkaç şey:
 
-- `Kullanici`, Identity'nin `IdentityUser` sınıfından türüyor. Roller Identity'nin kendi `AspNetRoles` / `AspNetUserRoles` tablolarında.
+- `AspNetUsers` tablosu koddaki `Kullanici` sınıfı; Identity'nin `IdentityUser` sınıfından türüyor. Diyagramda bu tablonun sadece işime yarayan kolonları var. Identity'nin eklediği diğer kolonlar (`SecurityStamp`, `LockoutEnd`, `NormalizedEmail` vb.), kullanmadığım `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens`, `AspNetRoleClaims` tabloları ve EF'in `__EFMigrationsHistory` tablosu Valentina'da görünüyor ama diyagrama koymadım.
+- Koddaki sınıf adları tekil (`Randevu`, `Hizmet`), tablo adları çoğul (`Randevular`, `Hizmetler`). Tablo adları `AppDbContext`'teki `DbSet` adlarından geliyor.
 - Randevunun `Durum` alanı `Bekliyor`, `Onaylandi`, `Reddedildi`, `Tamamlandi` veya `IptalEdildi` olabiliyor, veritabanında metin olarak tutuluyor.
 - `Bitis` ve `Ucret` randevu alınırken hizmetten kopyalanıyor. Böylece hizmetin fiyatı sonradan değişse de eski ciro bozulmuyor.
 - Randevusu olan hayvan, hekim ya da hizmet silinemiyor (`Restrict`). Hizmet silinmek yerine pasif yapılıyor. Hayvan silinince aşı kayıtları da gidiyor (`Cascade`), hekim silinirse aşı kaydındaki hekim alanı boşalıyor (`SetNull`).
