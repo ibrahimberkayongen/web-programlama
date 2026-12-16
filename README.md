@@ -59,13 +59,19 @@ OpenAPI belgesi `/openapi/v1.json`, Scalar arayüzü `/scalar` adresinde (sadece
 
 Bunlar sadece yerelde denemek için.
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Admin | `b231210040@sakarya.edu.tr` | `sau` |
-| Veteriner | `elif@demo.local`, `murat@demo.local`, `zeynep@demo.local` | `demo123` |
-| Üye | `ayse@demo.local` (Boncuk, Duman), `mehmet@demo.local` (Karamel, Fındık), `can@demo.local` (Zeytin, Limon) | `demo123` |
+| Rol | Ad | Ayrıntı | E-posta | Şifre |
+|---|---|---|---|---|
+| Admin | Yönetici | tüm yetkiler | `b231210040@sakarya.edu.tr` | `sau` |
+| Veteriner | Elif Kaya | Dahiliye | `elif@demo.local` | `demo123` |
+| Veteriner | Murat Demir | Cerrahi | `murat@demo.local` | `demo123` |
+| Veteriner | Zeynep Aydın | Dermatoloji | `zeynep@demo.local` | `demo123` |
+| Üye | Ayşe Yılmaz | Boncuk, Duman | `ayse@demo.local` | `demo123` |
+| Üye | Mehmet Şahin | Karamel, Fındık | `mehmet@demo.local` | `demo123` |
+| Üye | Can Öztürk | Zeytin, Limon | `can@demo.local` | `demo123` |
 
-Kayıt Ol sayfasından açılan hesaplar hep *Üye* oluyor. Veteriner hesabını sadece Admin açabiliyor.
+Admin hesabı `appsettings.json` içindeki `Admin:Email` / `Admin:Sifre` ayarlarından, uygulama her açıldığında oluşturuluyor. Veteriner ve üye hesapları `Data/DemoVerisi.cs`'ten geliyor; bunlar yalnızca Development ortamında ve veritabanında `@demo.local` uzantılı kullanıcı yoksa ekleniyor.
+
+Kayıt Ol sayfasından açılan hesaplar hep *Üye* oluyor. Veteriner hesabını sadece Admin açabiliyor. Yetki kontrolünü denemek için `ayse@demo.local` ile girip adres çubuğunda Mehmet'in hayvanının ya da randevusunun id'sini açmak yeterli: 404 dönüyor.
 
 ## Veri modeli (ER diyagramı)
 
