@@ -159,9 +159,52 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
         }
     }
 
+    // Bekleyen randevunun gününü, saatini ve (aynı hizmeti veren) hekimini değiştirir.
+    // Hayvan ve hizmet değişmez; oluşturmadaki 8 kontrol aynen uygulanır, yalnızca randevunun kendisi
+    // çakışma hesabından çıkarılır. Yetki iptal ile aynı: Admin ya da hayvanın sahibi.
+    public async Task<Sonuc> GuncelleAsync(KullaniciBaglami baglam, int id, int veterinerId, DateTime baslangic)
+    {
+        if (baglam.VeterinerMi && !baglam.AdminMi)
+            return Sonuc.Basarisiz(HataTuru.Yetkisiz, Sonuc.YetkisizMesaji);
+
+        try
+        {
+            await using var islem = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var randevu = await db.Randevular.FirstOrDefaultAsync(r => r.Id == id &&
+                (baglam.AdminMi || r.EvcilHayvan.SahipId == baglam.KullaniciId));
+            if (randevu is null) return Sonuc.Basarisiz(HataTuru.Bulunamadi, "Randevu bulunamadı.");
+            if (randevu.Durum != RandevuDurumu.Bekliyor)
+                return Sonuc.Basarisiz(HataTuru.Gecersiz, "Yalnızca onay bekleyen randevuların tarihi değiştirilebilir.");
+
+            var girdi = new RandevuGirdisi
+            {
+                EvcilHayvanId = randevu.EvcilHayvanId,
+                HizmetId = randevu.HizmetId,
+                VeterinerId = veterinerId,
+                Baslangic = baslangic
+            };
+            var kontrol = await KontrolEtAsync(baglam, girdi, haricRandevuId: randevu.Id);
+            if (kontrol.Hata is not null) return kontrol.Hata;
+
+            // Ücret değişmez: randevu alındığı günkü fiyat korunur.
+            randevu.VeterinerId = veterinerId;
+            randevu.Baslangic = baslangic;
+            randevu.Bitis = kontrol.Bitis;
+            await db.SaveChangesAsync();
+            await islem.CommitAsync();
+            return Sonuc.Basarili();
+        }
+        catch (Exception ex) when (SerilestirmeHatasiMi(ex))
+        {
+            return Sonuc.Basarisiz(HataTuru.Cakisma, "Bu saat az önce doldu. Lütfen başka bir saat seçin.");
+        }
+    }
+
     // Spec §4'teki 8 kontrol, sırayla; ilk hatada durur.
+    // haricRandevuId: tarih değiştirilirken randevunun kendi eski saati çakışma sayılmasın diye (yeni randevuda 0).
     private async Task<(Sonuc<int>? Hata, DateTime Bitis, decimal Ucret)> KontrolEtAsync(
-        KullaniciBaglami baglam, RandevuGirdisi girdi)
+        KullaniciBaglami baglam, RandevuGirdisi girdi, int haricRandevuId = 0)
     {
         static (Sonuc<int>?, DateTime, decimal) Hata(HataTuru tur, string mesaj) =>
             (Sonuc<int>.Basarisiz(tur, mesaj), default, default);
@@ -205,13 +248,15 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
 
         // 7. Hekimin dolu randevularıyla çakışma yok: [b1, e1) ile [b2, e2) ancak b1 < e2 && e1 > b2 ise çakışır.
         var hekimDolu = await db.Randevular.AnyAsync(r =>
+            r.Id != haricRandevuId &&
             r.VeterinerId == girdi.VeterinerId && DoluDurumlar.Contains(r.Durum) &&
             bas < r.Bitis && bitis > r.Baslangic);
         if (hekimDolu)
-            return Hata(HataTuru.Cakisma, await CakismaMesajiAsync(girdi.HizmetId, girdi.VeterinerId, bas));
+            return Hata(HataTuru.Cakisma, await CakismaMesajiAsync(girdi.HizmetId, girdi.VeterinerId, bas, haricRandevuId));
 
         // 8. Aynı hayvanın çakışan randevusu yok (başka hekimle de olsa).
         var hayvanDolu = await db.Randevular.AnyAsync(r =>
+            r.Id != haricRandevuId &&
             r.EvcilHayvanId == girdi.EvcilHayvanId && DoluDurumlar.Contains(r.Durum) &&
             bas < r.Bitis && bitis > r.Baslangic);
         if (hayvanDolu) return Hata(HataTuru.Cakisma, "Bu evcil hayvanın aynı saatte başka bir randevusu var.");
@@ -220,9 +265,9 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
     }
 
     // Aynı hekimin aynı gündeki uygun saatlerinden istenen saate en yakını önerilir (eşitlikte erken olan).
-    private async Task<string> CakismaMesajiAsync(int hizmetId, int veterinerId, DateTime istenen)
+    private async Task<string> CakismaMesajiAsync(int hizmetId, int veterinerId, DateTime istenen, int haricRandevuId)
     {
-        var saatler = (await UygunSaatleriGetirAsync(hizmetId, DateOnly.FromDateTime(istenen), veterinerId))
+        var saatler = (await UygunSaatleriGetirAsync(hizmetId, DateOnly.FromDateTime(istenen), veterinerId, haricRandevuId))
             .SelectMany(h => h.Saatler);
         var oneri = saatler
             .OrderBy(s => Math.Abs((s - istenen).Ticks))
@@ -236,7 +281,9 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
 
     // Spec §4: hizmeti verebilen her hekim için müsaitlik aralığı içinde 15 dakikalık adımlarla,
     // hizmet süresinin sığdığı, çakışmasız ve gelecekteki başlangıç saatleri.
-    public async Task<List<HekimUygunSaatleri>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih, int? veterinerId = null)
+    // haricRandevuId: tarih değiştirme ekranında randevunun kendi eski saati boş görünsün diye.
+    public async Task<List<HekimUygunSaatleri>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih,
+        int? veterinerId = null, int haricRandevuId = 0)
     {
         var hizmet = await db.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == hizmetId && h.AktifMi);
         var klinik = await db.KlinikCalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(s => s.Gun == tarih.DayOfWeek);
@@ -252,7 +299,8 @@ public class RandevuService(AppDbContext db, TimeProvider zaman)
         var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
         var hekimIdleri = hekimler.Select(v => v.Id).ToList();
         var dolular = await db.Randevular.AsNoTracking()
-            .Where(r => hekimIdleri.Contains(r.VeterinerId) && DoluDurumlar.Contains(r.Durum) &&
+            .Where(r => r.Id != haricRandevuId &&
+                        hekimIdleri.Contains(r.VeterinerId) && DoluDurumlar.Contains(r.Durum) &&
                         r.Baslangic < gunBasi.AddDays(1) && r.Bitis > gunBasi)
             .Select(r => new { r.VeterinerId, r.Baslangic, r.Bitis })
             .ToListAsync();

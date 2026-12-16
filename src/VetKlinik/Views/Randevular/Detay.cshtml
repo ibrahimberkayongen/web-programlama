@@ -61,6 +61,10 @@
             {
                 <a asp-action="Tamamla" asp-route-id="@Model.Id" class="btn btn-primary">Tamamla ve not yaz</a>
             }
+            @if (ViewData["Duzenlenebilir"] is true)
+            {
+                <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-primary">@Ikon.Svg("takvim") Tarihi değiştir</a>
+            }
             @if (ViewData["Iptal"] is true)
             {
                 <form asp-action="Iptal" asp-route-id="@Model.Id" method="post">

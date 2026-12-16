@@ -11,7 +11,7 @@ Web Programlama dersi için ASP.NET Core MVC (.NET 10) ile yaptığım bir veter
 
 - Klinik tarafı: hizmetler (süre ve ücretiyle), uzmanlık alanları, haftalık çalışma saatleri, veterinerler ve her veterinerin hangi gün hangi saatlerde müsait olduğu.
 - Üyeler evcil hayvanlarını kaydedebiliyor (fotoğraf da yüklenebiliyor), aşı geçmişini ve yaklaşan dozları görebiliyor.
-- Randevu: hizmet ve gün seçiliyor, o gün boş olan hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor. Saat seçilince altta hayvan, hizmet, hekim, saat ve ücret özeti çıkıyor, randevu "Randevuyu onayla" ile gönderiliyor. Randevu önce *Bekliyor* durumunda açılıyor, hekim onaylıyor ya da reddediyor, muayeneden sonra notla tamamlıyor. Üye de isterse iptal edebiliyor. Çakışma, klinik saatleri ve hekim müsaitliği kontrolleri servis katmanında.
+- Randevu: hizmet ve gün seçiliyor, o gün boş olan hekimler ve saatler jQuery ile `/api/uygun-saatler`'den geliyor. Saat seçilince altta hayvan, hizmet, hekim, saat ve ücret özeti çıkıyor, randevu "Randevuyu onayla" ile gönderiliyor. Randevu önce *Bekliyor* durumunda açılıyor, hekim onaylıyor ya da reddediyor, muayeneden sonra notla tamamlıyor. Üye de isterse iptal edebiliyor. Onay bekleyen bir randevunun günü ve saati detay sayfasındaki "Tarihi değiştir" ile değiştirilebiliyor (aynı hizmeti veren başka bir hekime de geçilebiliyor). Bunu yaparken oluşturmadaki kontrollerin aynısı çalışıyor; tek fark, randevunun kendi eski saati çakışma hesabına katılmıyor. Çakışma, klinik saatleri ve hekim müsaitliği kontrolleri servis katmanında.
 - Admin paneli: ilgili sayfaya götüren özet kartları, bugünün randevuları, hızlı işlemler ve hizmet başına randevu/ciro raporu (`GroupBy`, jQuery ile `/api/raporlar/hizmet-ciro`; hızlı dönem düğmeleri, özet kutuları ve çubuk grafik).
 - REST API (DTO'lar, ProblemDetails hataları, OpenAPI + Scalar).
 - MCP sunucusu: hayvanlarım, aşı takvimi, uygun saatler, randevu oluşturma ve iptal işlemlerini bir yapay zekâ asistanı `/mcp` üzerinden araç olarak çağırabiliyor. Giriş kullanıcıya özel MCP anahtarıyla (Bearer) yapılıyor.
@@ -213,7 +213,7 @@ Diyagramda görünmeyen birkaç şey:
 | Veteriner hesapları | açar, düzenler, siler | kendi profili ve müsaitliği | listeyi okur |
 | Evcil hayvan | hepsi | randevusu olan hastaları | sadece kendi hayvanları |
 | Aşı kaydı | hepsi | hastalarına ekler/düzenler | kendi hayvanlarınınkini okur |
-| Randevu | hepsi | kendi randevularını onaylar, reddeder, tamamlar | alır, görür, iptal eder |
+| Randevu | hepsi | kendi randevularını onaylar, reddeder, tamamlar | alır, görür, tarihini değiştirir, iptal eder |
 | Muayene notu | hepsi | kendi randevularına yazar | kendi hayvanlarınınkini okur |
 | Raporlar ve admin paneli | ✔ | – | – |
 | MCP anahtarı | kendi anahtarları | kendi anahtarları | kendi anahtarları |

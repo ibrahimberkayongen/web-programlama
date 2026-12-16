@@ -37,8 +37,51 @@ public class RandevularController(
         ViewData["Iptal"] = !baglam.VeterinerMi
             && randevu.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi
             && randevu.Baslangic > DateTime.Now;
+        ViewData["Duzenlenebilir"] = !baglam.VeterinerMi && randevu.Durum == RandevuDurumu.Bekliyor;
         return View(randevu);
     }
+
+    // Tarih değiştirme, 1. adım: yeni gün seçilir (GET). Gün seçiliyse aynı hizmet için boş saatler listelenir.
+    [HttpGet, Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Duzenle(int id, DateOnly? tarih)
+    {
+        var randevu = await randevular.GetirAsync(await baglamlar.OlusturAsync(User), id);
+        if (randevu is null) return NotFound();
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+        {
+            TempData["Hata"] = "Yalnızca onay bekleyen randevuların tarihi değiştirilebilir.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+        return View(await DuzenleModeliAsync(randevu, tarih));
+    }
+
+    // 2. adım: saat düğmesi. Kurallar serviste yeniden kontrol edilir.
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
+    public async Task<IActionResult> Duzenle(int id, int veterinerId, DateTime baslangic)
+    {
+        var baglam = await baglamlar.OlusturAsync(User);
+        var randevu = await randevular.GetirAsync(baglam, id);
+        if (randevu is null) return NotFound();
+
+        var tarih = DateOnly.FromDateTime(baslangic);
+        if (!ModelState.IsValid) return View(await DuzenleModeliAsync(randevu, tarih));
+
+        var sonuc = await randevular.GuncelleAsync(baglam, id, veterinerId, baslangic);
+        if (!sonuc.BasariliMi)
+            return await this.HatayiGosterAsync(sonuc, async () => View(await DuzenleModeliAsync(randevu, tarih)));
+
+        TempData["Bilgi"] = $"Randevu {baslangic:dd.MM.yyyy HH:mm} saatine taşındı. Veteriner onayı bekleniyor.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    private async Task<RandevuDuzenleViewModel> DuzenleModeliAsync(Randevu randevu, DateOnly? tarih) => new()
+    {
+        Randevu = randevu,
+        Tarih = tarih,
+        Saatler = tarih is null
+            ? null
+            : await randevular.UygunSaatleriGetirAsync(randevu.HizmetId, tarih.Value, haricRandevuId: randevu.Id)
+    };
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
     public async Task<IActionResult> Onayla(int id) =>

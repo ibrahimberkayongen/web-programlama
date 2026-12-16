@@ -1,0 +1,67 @@
+@model VetKlinik.ViewModels.Randevular.RandevuDuzenleViewModel
+@{
+    ViewData["Title"] = "Randevu Tarihini Değiştir";
+    var r = Model.Randevu;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="vk-sayfa-baslik">
+            <div>
+                <h1>Randevu tarihini değiştir</h1>
+                <p class="vk-sayfa-baslik__metin">
+                    @r.EvcilHayvan.Ad için @r.Hizmet.Ad (@r.Hizmet.SureDakika dk). Şu anki randevu:
+                    <span class="rakam">@r.Baslangic.ToString("d MMMM yyyy HH:mm")</span>, @r.Veteriner.Unvan @r.Veteriner.Kullanici.AdSoyad.
+                    Yeni bir gün seçin; aynı hizmeti veren hekimlerin boş saatleri listelenir. Değişiklikten sonra randevu yine onay bekler.
+                </p>
+            </div>
+        </div>
+
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+        <form asp-action="Duzenle" asp-route-id="@r.Id" method="get" class="vk-panel row g-3 align-items-end mx-0 mb-4">
+            <div class="col-md-5">
+                <label for="tarih" class="form-label">Yeni tarih</label>
+                <input id="tarih" name="tarih" type="date" class="form-control" required
+                       value="@Model.Tarih?.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100 text-nowrap">@Ikon.Svg("saat") Saatleri göster</button>
+            </div>
+            <div class="col-md-3">
+                <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-link">Vazgeç</a>
+            </div>
+        </form>
+
+        @if (Model.Saatler is not null)
+        {
+            if (Model.Saatler.All(h => h.Saatler.Count == 0))
+            {
+                <div class="vk-panel vk-bos">
+                    <div class="vk-bos-ikon">@Ikon.Svg("takvim")</div>
+                    <p>Bu tarihte boş saat yok. Başka bir gün deneyin.</p>
+                </div>
+            }
+            foreach (var hekim in Model.Saatler.Where(h => h.Saatler.Count > 0))
+            {
+                <div class="card vk-hekim-saat mb-3">
+                    <div class="card-body">
+                        <h2 class="h5">@hekim.Unvan @hekim.AdSoyad</h2>
+                        <div class="vk-saat-liste">
+                            @foreach (var saat in hekim.Saatler)
+                            {
+                                @* Her saat ayrı bir POST formu; tarayıcı onayı sorulduktan sonra gönderilir. *@
+                                <form asp-action="Duzenle" asp-route-id="@r.Id" method="post"
+                                      onsubmit="return confirm('Randevu @saat.ToString("dd.MM.yyyy HH:mm") saatine taşınsın mı?');">
+                                    <input type="hidden" name="veterinerId" value="@hekim.VeterinerId" />
+                                    <input type="hidden" name="baslangic" value="@saat.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <button type="submit" class="vk-saat-btn">@saat.ToString("HH:mm")</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
